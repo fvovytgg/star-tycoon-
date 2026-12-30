@@ -196,6 +196,8 @@ document.getElementById('inv').onclick=function(){
   var s='https://'+'t.me/share/url?url='+encodeURIComponent(u);
   if(tg)tg.openTelegramLink(s);
 };
+function syncTop(){
+    
   fetch('/api/top',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
