@@ -84,7 +84,7 @@ window.addEventListener('DOMContentLoaded',function(){
 var tg=window.Telegram&&window.Telegram.WebApp,uid=0,uname='Магнат';
 if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){uid=tg.initDataUnsafe.user.id;uname=tg.initDataUnsafe.user.first_name||'Магнат'}}
 document.getElementById('usr').innerText='Игрок: '+uname;
-var base=[{id:0,n:'🌟 Мини-ферма',p:15,c:20},{id:1,n:'🛰️ Орбитальный майнер',p:12,c:220},{id:2,n:'🏭 Звёздная фабрика',p:90,c:2000},{id:3,n:'🌌 Галактический реактор',p:650,c:18000},{id:4,n:'🕳️ Сфера Дайсона',p:4500,c:150000}];
+var base=[{id:0,n:'🌟 Мини-ферма',p:1,c:20},{id:1,n:'🛰️ Орбитальный майнер',p:12,c:220},{id:2,n:'🏭 Звёздная фабрика',p:90,c:2000},{id:3,n:'🌌 Галактический реактор',p:650,c:18000},{id:4,n:'🕳️ Сфера Дайсона',p:4500,c:150000}];
 var def={c:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{}};
 var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st9')))}catch(e){s=def}
 if(!s.b||s.b.length<5)s.b=[0,0,0,0,0];
