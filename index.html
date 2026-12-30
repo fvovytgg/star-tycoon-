@@ -190,16 +190,7 @@ document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+
 document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
 document.getElementById('dVip').onclick=function(){pay('vip',function(){s.vip=true;sv();rn()})};
 document.getElementById('dDrone').onclick=function(){pay('drone',function(){s.drone=true;sv();rn()})};='+uid;var txt=encodeURIComponent('🌟 Погнали в Star Tycoon! '+u);if(tg)tg.openTelegramLink('https://'+'t.me/share/url?url=&text='+txt)};
-document.getElementById('inv').onclick=function(){
-  var refLink='https://'+'t.me/'+botUser+'?start='+uid;
-  var text='🌟 Погнали в Star Tycoon! Нам обоим дадут бонус к доходу:';
-  var shareUrl='https://'+'t.me/share/url?url='+encodeURIComponent(refLink)+'&text='+encodeURIComponent(text);
-  if(tg&&tg.openTelegramLink){
-    tg.openTelegramLink(shareUrl);
-  }else{
-    window.open(shareUrl,'_blank');
-  }
-};
+document.getElementById('inv').onclick=function(){if(tg)tg.openTelegramLink('https://t.me)};                                                   
 function syncTop(){
   fetch('/api/top',{
     method:'POST',
