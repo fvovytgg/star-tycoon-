@@ -8,11 +8,6 @@ bot = Bot(token=os.getenv("BOT_TOKEN"))
 dp = Dispatcher()
 db = sqlite3.connect("refs.db")
 db.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, ref INTEGER, name TEXT, score INTEGER DEFAULT 0)")
-try:
-    db.execute("ALTER TABLE users ADD COLUMN name TEXT")
-    db.execute("ALTER TABLE users ADD COLUMN score INTEGER DEFAULT 0")
-except Exception:
-    pass
 db.commit()
 
 @dp.message(CommandStart())
@@ -44,8 +39,12 @@ async def invoice(r):
     t = r.query.get("type", "refill")
     cfg = {
         "refill": ("Заряд звезды 100%", "Мгновенно восполняет яркость звезды", 5),
-        "vip": ("VIP +20% навсегда", "Добавляет +20% к клику, пассиву и офлайн-доходу", 15),
-        "offline": ("x2 Офлайн-доход", "Удваивает накопленные за время отсутствия очки", 3)
+        "vip": ("VIP +20% навсегда", "Постоянный бонус +20% ко всему доходу", 20),
+        "offline": ("x2 Офлайн-доход", "Удваивает накопленные за время отсутствия очки", 3),
+        "chest": ("Квантовый сундук (20 мин)", "Мгновенно даёт 20 минут текущего пассивного дохода", 10),
+        "turbo": ("Турбо x2 (15 мин)", "Удваивает весь доход на 15 минут", 10),
+        "inf": ("Вечный реактор (30 мин)", "Звезда не тратит энергию 30 минут", 15),
+        "drone": ("Авто-дрон навсегда", "Делает 2 авто-клика в сек без траты энергии", 30)
     }
     title, desc, price = cfg.get(t, cfg["refill"])
     try:
@@ -63,10 +62,11 @@ async def sync_score(r):
         if uid:
             db.execute("INSERT INTO users (id, name, score) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, score=MAX(users.score, excluded.score)", (uid, name, score))
             db.commit()
+        total = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         rows = db.execute("SELECT name, score FROM users WHERE score > 0 ORDER BY score DESC LIMIT 10").fetchall()
-        return web.json_response({"top": [{"name": x[0] or "Магнат", "score": x[1]} for x in rows]})
+        return web.json_response({"total": total, "top": [{"name": x[0] or "Магнат", "score": x[1]} for x in rows]})
     except Exception:
-        return web.json_response({"top": []})
+        return web.json_response({"total": 1, "top": []})
 
 async def main():
     app = web.Application()
