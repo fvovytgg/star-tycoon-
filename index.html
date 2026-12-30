@@ -58,7 +58,7 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 <div class="shop" id="paneBiz">
   <div id="sl"></div>
   <h3>✨ Престиж (Сокровища)</h3>
-  <div class="item"><div><b>👑 Перерождение</b> <span id="pr">0</span><br><small style="color:#94a3b8">Сброс за +25% к доходу навсегда (от 50 000)</small></div><button class="buy y" id="bp" type="button">Сброс</button></div>
+    <div class="item"><div><b>👑 Перерождение</b> <span id="pr">0</span><br><small style="color:#94a3b8">Сброс за <b style="color:#facc15">+<span id="prGain">25</span>%</b> к доходу (нужно <span id="prReq">50 000</span>)</small></div><button class="buy y" id="bp" type="button">Сброс</button></div>
 </div>
 <div class="shop" id="paneUpg" style="display:none">
   <div class="item"><div><b>👆 Сила тапа</b> (ур. <span id="tl">1</span>)<br><small style="color:#94a3b8">+<span id="tn">1</span> к доходу за клик</small></div><button class="buy" id="bt" type="button">15</button></div>
@@ -87,12 +87,15 @@ window.addEventListener('DOMContentLoaded',function(){
   if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){uid=tg.initDataUnsafe.user.id;uname=tg.initDataUnsafe.user.first_name||'Магнат'}}
   document.getElementById('usr').innerText='Игрок: '+uname;
   var base=[{id:0,n:'🌟 Мини-ферма',p:1,c:20},{id:1,n:'🛰️ Орбитальный майнер',p:12,c:220},{id:2,n:'🏭 Звёздная фабрика',p:90,c:2000},{id:3,n:'🌌 Галактический реактор',p:650,c:18000},{id:4,n:'🪐 Сфера Дайсона',p:4500,c:150000}];
-  var def={c:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{}};
+    var def={c:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,pb:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{}};
   var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st9')))}catch(e){s=def}
   if(!s.b||s.b.length<5)s.b=[0,0,0,0,0];
   if(!s.q)s.q={};
+  if(s.pb===undefined)s.pb=s.pr*25;
   var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
-  function bonus(){return refs*5+(s.vip?20:0)+s.pr*25}
+  function prCost(){return Math.floor(50000*Math.pow(2.5,s.pr))}
+  function prBonus(){var req=prCost();if(s.c<req)return 25;return 25+Math.floor(((s.c-req)/req)*5)}
+  function bonus(){return refs*5+(s.vip?20:0)+s.pb}
   function mult(){return(1+bonus()/100)*(Date.now()<(s.turbo||0)?2:1)}
   function cps(){return s.b.reduce(function(a,b,i){return a+b*base[i].p},0)}
   function drate(){if(Date.now()<(s.inf||0))return 0;return Math.max(0.1,(0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1)).toFixed(2)}
@@ -114,7 +117,7 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('bd').onclick=function(){if(s.c>=s.dc){s.c-=s.dc;s.dl++;s.dc=Math.floor(s.dc*1.75);sv();rn()}};
   document.getElementById('be').onclick=function(){if(s.c>=s.ec){s.c-=s.ec;s.el++;s.me+=25;s.e=Math.min(s.me,s.e+25);s.ec=Math.floor(s.ec*1.65);sv();rn()}};
   document.getElementById('br').onclick=function(){if(s.c>=s.rc){s.c-=s.rc;s.rl++;s.rc=Math.floor(s.rc*1.85);sv();rn()}};
-  document.getElementById('bp').onclick=function(){if(s.c>=50000){s.pr++;s.c=0;s.tp=1;s.tl=1;s.tc=15;s.dl=1;s.dc=25;s.el=1;s.ec=25;s.rl=1;s.rc=30;s.e=100;s.me=100;s.b=[0,0,0,0,0];sv();rn()}};
+  document.getElementById('bp').onclick=function(){var req=prCost();if(s.c>=req){s.pb+=prBonus();s.pr++;s.c=0;s.tp=1;s.tl=1;s.tc=15;s.dl=1;s.dc=25;s.el=1;s.ec=25;s.rl=1;s.rc=30;s.e=100;s.me=100;s.b=[0,0,0,0,0];sv();rn()}};
   function fmtTime(ms){var sec=Math.max(0,Math.ceil((ms-Date.now())/1000));return sec>0?' ('+Math.floor(sec/60)+':'+(sec%60<10?'0':'')+(sec%60)+')':''}
   var quests=[
     {id:'q1',t:'Первые шаги',d:'Накопи 1 000 очков',r:500,chk:function(){return s.c>=1000}},
@@ -162,7 +165,7 @@ window.addEventListener('DOMContentLoaded',function(){
     document.getElementById('dl').innerText=s.dl;var bd=document.getElementById('bd');bd.innerText=s.dc.toLocaleString('ru-RU');bd.disabled=s.c<s.dc;
     document.getElementById('el').innerText=s.el;var be=document.getElementById('be');be.innerText=s.ec.toLocaleString('ru-RU');be.disabled=s.c<s.ec;
     document.getElementById('rl').innerText=s.rl;var br=document.getElementById('br');br.innerText=s.rc.toLocaleString('ru-RU');br.disabled=s.c<s.rc;
-    document.getElementById('pr').innerText=s.pr;document.getElementById('bp').disabled=s.c<50000;
+    var req=prCost();document.getElementById('pr').innerText=s.pr+' (+'+s.pb+'%)';document.getElementById('prReq').innerText=req.toLocaleString('ru-RU');document.getElementById('prGain').innerText=prBonus();document.getElementById('bp').disabled=s.c<req;
     var q=s.e/s.me,tb=document.getElementById('tb');
     tb.style.opacity=.25+.75*q;tb.style.filter='grayscale('+Math.round((1-q)*100)+'%)';
     document.getElementById('et').innerText=Math.floor(s.e);document.getElementById('em').innerText=s.me;document.getElementById('eb').style.width=(q*100)+'%';
