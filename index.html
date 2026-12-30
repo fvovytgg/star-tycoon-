@@ -19,8 +19,8 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 .ebar{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .15s}
 .don{background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;border:none;padding:8px 11px;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;margin:3px}
 .don:disabled{opacity:.5}
-.tabs{display:flex;gap:8px;margin:14px 0 10px;border-bottom:1px solid #334155;padding-bottom:8px}
-.tab{flex:1;background:#1e293b;color:#94a3b8;border:none;padding:10px;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;border-bottom:1px solid #334155;padding-bottom:8px}
+.tab{flex:1;background:#1e293b;color:#94a3b8;border:none;padding:10px 6px;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer}
 .tab.act{background:#3b82f6;color:#fff;box-shadow:0 2px 10px rgba(59,130,246,.4)}
 .box{background:#1e293b;border-radius:12px;padding:11px;margin:10px 0;text-align:left}
 .shop h3{margin:14px 0 8px;font-size:15px;color:#e2e8f0;text-align:left}
@@ -44,13 +44,13 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 <div class="ebox"><div style="font-size:12px;color:#cbd5e1">Яркость: <b id="et">100</b>% (расход <b style="color:#f87171" id="drTxt">0.5</b>%/тап)</div><div class="ebg"><div class="ebar" id="eb"></div></div></div>
 <div>
 <button class="don" id="rb" type="button">⚡ Заряд (5 ⭐)</button>
-<button class="don" id="vb" type="button" style="background:linear-gradient(90deg,#f59e0b,#ef4444)">👑 VIP +20% (15 ⭐)</button>
 <button class="don" id="inv" type="button" style="background:#0ea5e9">👥 Друзья: <span id="rc">0</span> (+<span id="rbn">0</span>%)</button>
 <button class="don" id="dy" type="button" style="background:#10b981">🎁 День <span id="dd">1</span></button>
 </div>
 <div class="tabs">
 <button class="tab act" id="tabBiz" type="button">🏭 Бизнесы</button>
 <button class="tab" id="tabUpg" type="button">⚡ Прокачка</button>
+<button class="tab" id="tabDon" type="button">💎 Донат</button>
 </div>
 <div class="shop" id="paneBiz">
 <div id="sl"></div>
@@ -65,20 +65,29 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 <h3>🏆 Топ-10 магнатов</h3>
 <div class="box" id="topList"><small style="color:#94a3b8">Загрузка...</small></div>
 </div>
+<div class="shop" id="paneDon" style="display:none">
+<div class="item"><div><b>⚡ Полный заряд звезды</b><br><small style="color:#94a3b8">Мгновенно заряжает на 100%</small></div><button class="don" id="dRefill" type="button">5 ⭐</button></div>
+<div class="item"><div><b>🚀 Турбо x2 (15 мин)</b> <span id="tbTimer" style="color:#facc15"></span><br><small style="color:#94a3b8">Удваивает весь доход на 15 мин</small></div><button class="don" id="dTurbo" type="button">10 ⭐</button></div>
+<div class="item"><div><b>📦 Квантовый сундук</b><br><small style="color:#94a3b8">+<span id="chVal">300</span> ⭐ (20 мин пассива)</small></div><button class="don" id="dChest" type="button">10 ⭐</button></div>
+<div class="item"><div><b>♾ Вечный реактор (30 мин)</b> <span id="infTimer" style="color:#34d399"></span><br><small style="color:#94a3b8">Тапы не тратят % яркости</small></div><button class="don" id="dInf" type="button">15 ⭐</button></div>
+<div class="item"><div><b>👑 VIP +20% навсегда</b><br><small style="color:#94a3b8">Постоянный бонус (1 раз на акк)</small></div><button class="don" id="dVip" type="button" style="background:linear-gradient(90deg,#f59e0b,#ef4444)">20 ⭐</button></div>
+<div class="item"><div><b>🤖 Авто-дрон навсегда</b><br><small style="color:#94a3b8">2 авто-клика/сек без траты %</small></div><button class="don" id="dDrone" type="button">30 ⭐</button></div>
+</div>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
 var tg=window.Telegram&&window.Telegram.WebApp,uid=0,uname='Магнат';
 if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){uid=tg.initDataUnsafe.user.id;uname=tg.initDataUnsafe.user.first_name||'Магнат';document.getElementById('usr').innerText='Магнат: '+uname}}
 var base=[{id:0,n:'🌟 Мини-ферма',p:1,c:20,k:0},{id:1,n:'🛰 Орбитальный майнер',p:12,c:220,k:0},{id:2,n:'🏭 Звёздная фабрика',p:90,c:2200,k:0},{id:3,n:'🏦 Галактический банк',p:650,c:20000,k:0},{id:4,n:'🌌 Сфера Дайсона',p:5000,c:180000,k:0},{id:5,n:'🕳 Сингулярность',p:40000,c:1500000,k:0}];
-var def={c:0,tp:1,tl:1,tc:25,dl:1,dc:40,el:1,ec:50,rl:1,rc:60,e:100,me:100,vip:false,pr:0,day:1,ld:'',lt:Date.now(),it:JSON.parse(JSON.stringify(base))};
-var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st8')))}catch(e){s=def}
+var def={c:0,tp:1,tl:1,tc:25,dl:1,dc:40,el:1,ec:50,rl:1,rc:60,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,day:1,ld:'',lt:Date.now(),it:JSON.parse(JSON.stringify(base))};
+var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st9')))}catch(e){s=def}
 var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
 function bonus(){return refs*5+(s.vip?20:0)+s.pr*25}
-function mult(){return 1+bonus()/100}
+function mult(){return(1+bonus()/100)*(Date.now()<(s.turbo||0)?2:1)}
 function cps(){return s.it.reduce(function(a,b){return a+b.p*b.k},0)}
-function drain(){return Math.max(0.1,+((0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1)).toFixed(2))}
+function drain(){if(Date.now()<(s.inf||0))return 0;return Math.max(0.1,+((0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1)).toFixed(2))}
 function regen(){return 0.02+(s.rl-1)*0.015}
-function sv(){s.lt=Date.now();try{localStorage.setItem('st8',JSON.stringify(s))}catch(e){}}
+function chestReward(){return Math.max(300,Math.floor(cps()*mult()*1200))}
+function sv(){s.lt=Date.now();try{localStorage.setItem('st9',JSON.stringify(s))}catch(e){}}
 var offSec=Math.min(10800,Math.floor((Date.now()-(s.lt||Date.now()))/1000)),offEarn=Math.floor(offSec*cps()*mult());
 if(offSec>60&&offEarn>0){document.getElementById('offBox').style.display='block';document.getElementById('offVal').innerText=offEarn.toLocaleString('ru-RU');document.getElementById('offTake').onclick=function(){s.c+=offEarn;document.getElementById('offBox').style.display='none';sv();rn()};document.getElementById('offX2').onclick=function(){pay('offline',function(){s.c+=offEarn*2;document.getElementById('offBox').style.display='none';sv();rn()})}}
 var today=new Date().toDateString();
@@ -90,16 +99,21 @@ document.getElementById('bd').onclick=function(){if(s.c>=s.dc){s.c-=s.dc;s.dl++;
 document.getElementById('be').onclick=function(){if(s.c>=s.ec){s.c-=s.ec;s.el++;s.me+=25;s.e=Math.min(s.me,s.e+25);s.ec=Math.floor(s.ec*1.8);sv();rn()}};
 document.getElementById('br').onclick=function(){if(s.c>=s.rc){s.c-=s.rc;s.rl++;s.rc=Math.floor(s.rc*1.85);sv();rn()}};
 document.getElementById('bp').onclick=function(){if(s.c>=500000){s.pr++;s.c=0;s.tp=1;s.tl=1;s.tc=25;s.dl=1;s.dc=40;s.el=1;s.ec=50;s.rl=1;s.rc=60;s.me=100;s.e=100;s.it=JSON.parse(JSON.stringify(base));alert('Сверхновая! Бонус теперь +'+(s.pr*25)+'%');sv();rn()}};
+function fmtTime(ms){var sec=Math.max(0,Math.ceil((ms-Date.now())/1000));return sec>0?'('+Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2)+')':''}
 function rn(){
 var m=mult();
 document.getElementById('sc').innerText=Math.floor(s.c).toLocaleString('ru-RU');
 document.getElementById('tp').innerText=Math.floor(s.tp*m).toLocaleString('ru-RU');
 document.getElementById('cps').innerText=Math.floor(cps()*m).toLocaleString('ru-RU');
-document.getElementById('bon').innerText=bonus();
+document.getElementById('bon').innerText=bonus()+(Date.now()<(s.turbo||0)?' (x2)':'');
 document.getElementById('drTxt').innerText=drain();
 document.getElementById('rc').innerText=refs;document.getElementById('rbn').innerText=refs*5;
 document.getElementById('dd').innerText=s.day;document.getElementById('dy').disabled=(s.ld===today);
-var vb=document.getElementById('vb');if(s.vip){vb.innerText='👑 VIP +20% Активен';vb.disabled=true}
+document.getElementById('chVal').innerText=chestReward().toLocaleString('ru-RU');
+document.getElementById('tbTimer').innerText=fmtTime(s.turbo||0);
+document.getElementById('infTimer').innerText=fmtTime(s.inf||0);
+var dv=document.getElementById('dVip');if(s.vip){dv.innerText='Куплено';dv.disabled=true}
+var dd=document.getElementById('dDrone');if(s.drone){dd.innerText='Активен';dd.disabled=true}
 document.getElementById('tl').innerText=s.tl;document.getElementById('tn').innerText=Math.max(1,Math.ceil(s.tl*.6));
 var b=document.getElementById('bt');b.innerText=s.tc.toLocaleString('ru-RU')+' ⭐';b.disabled=s.c<s.tc;
 document.getElementById('dl').innerText=s.dl;var bd=document.getElementById('bd');bd.innerText=s.dc.toLocaleString('ru-RU')+' ⭐';bd.disabled=s.c<s.dc;
@@ -116,16 +130,15 @@ var lt=0,tb=document.getElementById('tb');
 function tap(e){if(e&&e.cancelable)e.preventDefault();var n=Date.now();if(n-lt<100)return;lt=n;tb.classList.add('p');setTimeout(function(){tb.classList.remove('p')},70);var dr=drain();if(s.e>=dr){var g=Math.floor(s.tp*mult());s.c+=g;s.e=Math.max(0,s.e-dr);var cx=e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX,cy=e.touches&&e.touches[0]?e.touches[0].clientY:e.clientY;pop(cx,cy,'+'+g);if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');sv();rn()}else if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('error')}
 tb.addEventListener('touchstart',tap,{passive:false});tb.addEventListener('mousedown',tap);
 function pay(type,onOk){if(!tg||!tg.openInvoice){alert('Откройте игру внутри Telegram');return}fetch('/invoice?type='+type,{method:'POST'}).then(function(r){return r.json()}).then(function(d){if(d.invoice_link)tg.openInvoice(d.invoice_link,function(st){if(st==='paid'){if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');onOk()}});else alert(d.error||'Ошибка')})}
+function setTab(t,p){['tabBiz','tabUpg','tabDon'].forEach(function(id){document.getElementById(id).classList.remove('act')});['paneBiz','paneUpg','paneDon'].forEach(function(id){document.getElementById(id).style.display='none'});document.getElementById(t).classList.add('act');document.getElementById(p).style.display='block'}
+document.getElementById('tabBiz').onclick=function(){setTab('tabBiz','paneBiz')};
+document.getElementById('tabUpg').onclick=function(){setTab('tabUpg','paneUpg')};
+document.getElementById('tabDon').onclick=function(){setTab('tabDon','paneDon')};
 document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
-document.getElementById('vb').onclick=function(){if(!s.vip)pay('vip',function(){s.vip=true;sv();rn()})};
+document.getElementById('dRefill').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
+document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
+document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+=chestReward();sv();rn()})};
+document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
+document.getElementById('dVip').onclick=function(){if(!s.vip)pay('vip',function(){s.vip=true;sv();rn()})};
+document.getElementById('dDrone').onclick=function(){if(!s.drone)pay('drone',function(){s.drone=true;sv();rn()})};
 document.getElementById('inv').onclick=function(){var dom='t'+'.me';var u='https://'+dom+'/StarTycoonTapBot?start='+uid;var txt=encodeURIComponent('Залетай в Star Tycoon! Тапай звезду и строй империю 🚀');if(tg&&tg.openTelegramLink)tg.openTelegramLink('https://'+dom+'/share/url?url='+encodeURIComponent(u)+'&text='+txt)};
-document.getElementById('tabBiz').onclick=function(){this.classList.add('act');document.getElementById('tabUpg').classList.remove('act');document.getElementById('paneBiz').style.display='block';document.getElementById('paneUpg').style.display='none'};
-document.getElementById('tabUpg').onclick=function(){this.classList.add('act');document.getElementById('tabBiz').classList.remove('act');document.getElementById('paneUpg').style.display='block';document.getElementById('paneBiz').style.display='none'};
-function syncTop(){fetch('/api/top',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:uid,name:uname,score:Math.floor(s.c)})}).then(function(r){return r.json()}).then(function(d){var box=document.getElementById('topList');box.innerHTML='';if(!d.top||!d.top.length){box.innerText='Пока пусто — стань первым!';return}d.top.forEach(function(u,i){var r=document.createElement('div');r.className='top-row';var s1=document.createElement('span');s1.innerText=(i+1)+'. '+u.name;var s2=document.createElement('b');s2.innerText=u.score.toLocaleString('ru-RU')+' ⭐';r.appendChild(s1);r.appendChild(s2);box.appendChild(r)})}).catch(function(){})}
-syncTop();setInterval(syncTop,15000);
-setInterval(function(){var c=cps(),ch=false;if(c>0){s.c+=(c*mult())/10;ch=true}if(s.e<s.me){s.e=Math.min(s.me,s.e+regen());ch=true}if(ch){sv();rn()}},100);
-rn();
-});
-</script>
-</body>
-</html>
