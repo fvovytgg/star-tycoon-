@@ -82,7 +82,7 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 <script>
 window.onerror=function(m,u,l){document.body.innerHTML='<div style="color:#ff5555;padding:20px;font-size:16px">Ошибка в строке '+l+': '+m+'</div>';};
 window.addEventListener('DOMContentLoaded',function(){
-  var botUser='@StarTycoonTapBot';
+  var botUser='StarTycoonTapBot';
   var tg=window.Telegram&&window.Telegram.WebApp,uid=0,uname='Магнат';
   if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){uid=tg.initDataUnsafe.user.id;uname=tg.initDataUnsafe.user.first_name||'Магнат'}}
   document.getElementById('usr').innerText='Игрок: '+uname;
@@ -183,7 +183,16 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('dRefill').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
   document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
   document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+=chestReward();sv();rn()})};
+  document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
+  document.getElementById('dVip').onclick=function(){pay('vip',function(){s.vip=true;sv();rn()})};
+  document.getElementById('dDrone').onclick=function(){pay('drone',function(){s.drone=true;sv();rn()})};
   document.getElementById('inv').onclick=function(){
+    var u='https://'+'t.me/'+botUser+'?start='+uid;
+    var sh='https://'+'t.me/share/url?url='+encodeURIComponent(u);
+    if(tg)tg.openTelegramLink(sh);
+  };
+
+  'inv').onclick=function(){
     var u='https://'+'t.me/'+StarTycoonTapBot+'?start='+uid;
     var sh='https://'+'t.me/share/url?url='+encodeURIComponent(u);
     if(tg)tg.openTelegramLink(sh);
