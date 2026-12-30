@@ -95,7 +95,7 @@ window.addEventListener('DOMContentLoaded',function(){
   var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
   function prCost(){return Math.floor(50000*Math.pow(1.6,s.pr))}
   function prBonus(){var req=prCost();if(s.c<req)return 25;var raw=25+((s.c-req)/req)*5;return Math.floor(raw/5)*5}
-  function bonus(){return refs*5+(s.vip?20:0)+s.pb}
+  function bonus(){var raw=refs*5+(s.vip?20:0)+s.pb;return Math.round(raw/5)*5}
   function mult(){return(1+bonus()/100)*(Date.now()<(s.turbo||0)?2:1)}
   function cps(){return s.b.reduce(function(a,b,i){return a+b*base[i].p},0)}
   function drate(){if(Date.now()<(s.inf||0))return 0;return Math.max(0.1,(0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1)).toFixed(2)}
