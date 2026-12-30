@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Star Tycoon</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body {
+      margin: 0; padding: 16px; font-family: sans-serif;
+      background: #0f172a; color: #fff; text-align: center;
+      user-select: none; -webkit-user-select: none;
+    }
+    .score { font-size: 36px; font-weight: bold; color: #facc15; margin: 10px 0 4px; }
+    .income { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
+    .tap-btn {
+      width: 170px; height: 170px; border-radius: 50%; border: none;
+      background: radial-gradient(circle, #fde047, #eab308);
+      font-size: 70px; box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
+      cursor: pointer; transition: transform 0.08s;
+    }
+    .tap-btn:active { transform: scale(0.92); }
+    .shop { margin-top: 24px; text-align: left; }
+    .item {
+      background: #1e293b; border-radius: 12px; padding: 12px;
+      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .buy-btn {
+      background: #3b82f6; color: #fff; border: none; padding: 8px 14px;
+      border-radius: 8px; font-weight: bold; cursor: pointer;
+    }
+    .buy-btn:disabled { background: #475569; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <div id="user" style="font-size:13px; color:#64748b;">Star Tycoon</div>
+  <div class="score" id="score">0</div>
+  <div class="income">Пассивный доход: <span id="cps">0</span> / сек</div>
+
+  <button class="tap-btn" id="tapBtn">⭐</button>
+
+  <div class="shop">
+    <h3>Твой бизнес (Тайкун)</h3>
+    <div id="shopList"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    if (tg.initDataUnsafe?.user) {
+      document.getElementById('user').innerText = 'Магнат: ' + tg.initDataUnsafe.user.first_name;
+    }
+
+    let state = JSON.parse(localStorage.getItem('starTycoon')) || {
+      coins: 0,
+      tapPower: 1,
+      items: [
+        { id: 0, name: '🌟 Мини-ферма', cps: 1, cost: 15, count: 0 },
+        { id: 1, name: '🛰 Орбитальный майнер', cps: 10, cost: 120, count: 0 },
+        { id: 2, name: '🏭 Звёздная фабрика', cps: 75, cost: 900, count: 0 },
+        { id: 3, name: '🏦 Галактический банк', cps: 450, cost: 5000, count: 0 }
+      ]
+    };
+
+    function getCps() {
+      return state.items.reduce((sum, item) => sum + item.cps * item.count, 0);
+    }
+
+    function save() {
+      localStorage.setItem('starTycoon', JSON.stringify(state));
+    }
+
+    function render() {
+      document.getElementById('score').innerText = Math.floor(state.coins);
+      document.getElementById('cps').innerText = getCps();
+      const list = document.getElementById('shopList');
+      list.innerHTML = '';
+      state.items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <div>
+            <b>${item.name}</b> (ур. ${item.count})<br>
+            <small style="color:#94a3b8">+${item.cps}/сек</small>
+          </div>
+          <button class="buy-btn" ${state.coins < item.cost ? 'disabled' : ''} onclick="buy(${item.id})">
+            ${item.cost} ⭐
+          </button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('tapBtn').onclick = () => {
+      state.coins += state.tapPower;
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      save(); render();
+    };
+
+    window.buy = (id) => {
+      const item = state.items[id];
+      if (state.coins >= item.cost) {
+        state.coins -= item.cost;
+        item.count += 1;
+        item.cost = Math.floor(item.cost * 1.45);
+        save(); render();
+      }
+    };
+
+    setInterval(() => {
+      const cps = getCps();
+      if (cps > 0) {
+        state.coins += cps / 10;
+        save(); render();
+      }
+    }, 100);
+
+    render();
+  </script>
+</body>
+</html>
