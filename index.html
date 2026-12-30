@@ -191,12 +191,6 @@ window.addEventListener('DOMContentLoaded',function(){
     var sh='https://'+'t.me/share/url?url='+encodeURIComponent(u);
     if(tg)tg.openTelegramLink(sh);
   };
-
-  'inv').onclick=function(){
-    var u='https://'+'t.me/'+StarTycoonTapBot+'?start='+uid;
-    var sh='https://'+'t.me/share/url?url='+encodeURIComponent(u);
-    if(tg)tg.openTelegramLink(sh);
-  };
   function syncTop(){
     fetch('/api/top',{
       method:'POST',
