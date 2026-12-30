@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Star Tycoon</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org"></script>
 <style>
 body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;text-align:center;user-select:none;-webkit-user-select:none}
 .score{font-size:34px;font-weight:bold;color:#facc15;margin:4px 0 2px}
@@ -80,147 +80,141 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
   <div class="item"><div><b>🤖 Авто-дрон навсегда</b><br><small style="color:#94a3b8">2 авто-клика/сек без траты %</small></div><button class="don" id="dDrone" type="button">30 ⭐</button></div>
 </div>
 <script>
-window.onerror=function(m,u,l){alert('Ошибка в с...
+window.onerror=function(m,u,l){document.body.innerHTML='<div style="color:#ff5555;padding:20px;font-size:16px">Ошибка в строке '+l+': '+m+'</div>';};
 window.addEventListener('DOMContentLoaded',function(){
-var tg=window.Telegram&&window.Telegram.WebApp,uid=0,uname='Магнат';
-if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){uid=tg.initDataUnsafe.user.id;uname=tg.initDataUnsafe.user.first_name||'Магнат'}}
-document.getElementById('usr').innerText='Игрок: '+uname;
-var base=[{id:0,n:'🌟 Мини-ферма',p:1,c:20},{id:1,n:'🛰️ Орбитальный майнер',p:12,c:220},{id:2,n:'🏭 Звёздная фабрика',p:90,c:2000},{id:3,n:'🌌 Галактический реактор',p:650,c:18000},{id:4,n:'🕳️ Сфера Дайсона',p:4500,c:150000}];
-var def={c:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{}};
-var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st9')))}catch(e){s=def}
-if(!s.b||s.b.length<5)s.b=[0,0,0,0,0];
-if(!s.q)s.q={};
-var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
-function bonus(){return refs*5+(s.vip?20:0)+s.pr*25}
-function mult(){return(1+bonus()/100)*(Date.now()<(s.turbo||0)?2:1)}
-function cps(){return s.b.reduce(function(a,b,i){return a+b*base[i].p},0)}
-function drate(){if(Date.now()<(s.inf||0))return 0;return Math.max(0.1,(0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1)).toFixed(2)}
-function regen(){return 0.02+(s.rl-1)*0.015}
-function chestReward(){return Math.max(300,Math.floor(cps()*mult()*1200))}
-function sv(){s.lt=Date.now();try{localStorage.setItem('st9',JSON.stringify(s))}catch(e){}}
-var offSec=Math.min(10800,Math.floor((Date.now()-(s.lt||Date.now()))/1000)),offEarn=Math.floor(offSec*cps()*mult());
-if(offSec>60&&offEarn>0){
-  document.getElementById('offBox').style.display='block';
-  document.getElementById('offVal').innerText=offEarn.toLocaleString('ru-RU');
-  document.getElementById('offTake').onclick=function(){s.c+=offEarn;document.getElementById('offBox').style.display='none';sv();rn()};
-  document.getElementById('offD2').onclick=function(){pay('offline',function(){s.c+=offEarn*2;document.getElementById('offBox').style.display='none';sv();rn()})};
-}
-var today=new Date().toDateString();
-document.getElementById('dy').onclick=function(){if(s.ld===today){alert('Уже получено сегодня!');return}var rwr=s.day*150*Math.max(1,s.pr+1);s.c+=rwr;s.ld=today;s.day++;alert('Бонус дня: +'+rwr+' ⭐');sv();rn()};
-function pop(x,y,t){var e=document.createElement('div');e.className='plus';e.innerText=t;e.style.left=(x-15)+'px';e.style.top=(y-25)+'px';document.body.appendChild(e);setTimeout(function(){e.remove()},600)}
-window.buy=function(i){var c=Math.floor(base[i].c*Math.pow(1.18,s.b[i]));if(s.c>=c){s.c-=c;s.b[i]++;sv();rn()}};
-document.getElementById('bt').onclick=function(){if(s.c>=s.tc){s.c-=s.tc;s.tp+=Math.max(1,Math.floor(s.tl*0.6));s.tl++;s.tc=Math.floor(s.tc*1.65);sv();rn()}};
-document.getElementById('bd').onclick=function(){if(s.c>=s.dc){s.c-=s.dc;s.dl++;s.dc=Math.floor(s.dc*1.75);sv();rn()}};
-document.getElementById('be').onclick=function(){if(s.c>=s.ec){s.c-=s.ec;s.el++;s.me+=25;s.e=Math.min(s.me,s.e+25);s.ec=Math.floor(s.ec*1.65);sv();rn()}};
-document.getElementById('br').onclick=function(){if(s.c>=s.rc){s.c-=s.rc;s.rl++;s.rc=Math.floor(s.rc*1.85);sv();rn()}};
-document.getElementById('bp').onclick=function(){if(s.c>=50000){s.pr++;s.c=0;s.tp=1;s.tl=1;s.tc=15;s.dl=1;s.dc=25;s.el=1;s.ec=25;s.rl=1;s.rc=30;s.e=100;s.me=100;s.b=[0,0,0,0,0];sv();rn()}};
-function fmtTime(ms){var sec=Math.max(0,Math.ceil((ms-Date.now())/1000));return sec>0?' ('+Math.floor(sec/60)+':'+(sec%60<10?'0':'')+(sec%60)+')':''}
-var quests=[
-  {id:'q1',t:'Первые шаги',d:'Накопи 1 000 очков',r:500,chk:function(){return s.c>=1000}},
-  {id:'q2',t:'Магнат',d:'Накопи 50 000 очков',r:15000,chk:function(){return s.c>=50000}},
-  {id:'q3',t:'Командный игрок',d:'Пригласи 1 друга',r:5000,chk:function(){return refs>=1}},
-  {id:'q4',t:'Лидер мнений',d:'Пригласи 5 друзей',r:30000,chk:function(){return refs>=5}},
-  {id:'q5',t:'Владелец бизнеса',d:'Купи любой бизнес',r:2000,chk:function(){return s.b.some(function(x){return x>0})}}
-];
-function renderQst(){
-  var box=document.getElementById('paneQst');box.innerHTML='';
-  var sorted=quests.slice().sort(function(a,b){return (s.q[a.id]?1:0)-(s.q[b.id]?1:0)});
-  sorted.forEach(function(q){
-    var done=s.q[q.id],ok=q.chk();
-    var div=document.createElement('div');div.className='item';
-    var info=document.createElement('div');
-    info.innerHTML='<b>'+q.t+'</b><br><small style="color:#94a3b8">'+q.d+' (+'+q.r.toLocaleString('ru-RU')+' ⭐)</small>';
-    var btn=document.createElement('button');btn.className='buy';
-    if(done){
-      btn.innerText='Получено';
-      btn.style.background='#16a34a';
-      btn.style.opacity='0.85';
-      btn.style.cursor='default';
-    }else if(ok){
-      btn.innerText='Забрать';
-      btn.style.background='#3b82f6';
-      btn.onclick=function(){s.q[q.id]=1;s.c+=q.r;sv();rn();renderQst()};
-    }else{
-      btn.innerText='В процессе';
-      btn.disabled=true;
-    }
-    div.appendChild(info);div.appendChild(btn);box.appendChild(div);
-  });
-}
-
-function rn(){
-  var m=mult();
-  document.getElementById('sc').innerText=Math.floor(s.c).toLocaleString('ru-RU');
-  document.getElementById('tp').innerText=Math.floor(s.tp*m).toLocaleString('ru-RU');
-  document.getElementById('cps').innerText=Math.floor(cps()*m).toLocaleString('ru-RU');
-  document.getElementById('bon').innerText=bonus()+(Date.now()<(s.turbo||0)?' (x2)':'');
-  document.getElementById('drTxt').innerText=drate();
-  document.getElementById('rc').innerText=refs;document.getElementById('rbn').innerText=refs*5;
-  document.getElementById('df').innerText=s.day;document.getElementById('dy').disabled=(s.ld===today);
-  document.getElementById('chVal').innerText=chestReward().toLocaleString('ru-RU');
-  document.getElementById('tbTimer').innerText=fmtTime(s.turbo||0);
-  document.getElementById('infTimer').innerText=fmtTime(s.inf||0);
-  var dv=document.getElementById('dVip');if(s.vip){dv.innerText='Куплено';dv.disabled=true}
-  var dd=document.getElementById('dDrone');if(s.drone){dd.innerText='Активен';dd.disabled=true}
-  document.getElementById('tl').innerText=s.tl;document.getElementById('tn').innerText=Math.max(1,Math.floor(s.tl*0.6));
-  var b=document.getElementById('bt');b.innerText=s.tc.toLocaleString('ru-RU');b.disabled=s.c<s.tc;
-  document.getElementById('dl').innerText=s.dl;var bd=document.getElementById('bd');bd.innerText=s.dc.toLocaleString('ru-RU');bd.disabled=s.c<s.dc;
-  document.getElementById('el').innerText=s.el;var be=document.getElementById('be');be.innerText=s.ec.toLocaleString('ru-RU');be.disabled=s.c<s.ec;
-  document.getElementById('rl').innerText=s.rl;var br=document.getElementById('br');br.innerText=s.rc.toLocaleString('ru-RU');br.disabled=s.c<s.rc;
-  document.getElementById('pr').innerText=s.pr;document.getElementById('bp').disabled=s.c<50000;
-  var q=s.e/s.me,tb=document.getElementById('tb');
-  tb.style.opacity=.25+.75*q;tb.style.filter='grayscale('+Math.round((1-q)*100)+'%)';
-  document.getElementById('et').innerText=Math.floor(s.e);document.getElementById('em').innerText=s.me;document.getElementById('eb').style.width=(q*100)+'%';
-  var l=document.getElementById('sl');l.innerHTML='';
-  base.forEach(function(x,i){var c=Math.floor(x.c*Math.pow(1.18,s.b[i])),d=document.createElement('div');d.className='item';d.innerHTML='<div><b>'+x.n+'</b> ('+s.b[i]+')<br><small style="color:#94a3b8">+'+Math.floor(x.p*m)+' ⭐/с</small></div><button class="buy" onclick="buy('+i+')" '+(s.c<c?'disabled':'')+'>'+c.toLocaleString('ru-RU')+'</button>';l.appendChild(d)});
-}
-var lt=0,taps=[],tb=document.getElementById('tb');
-function tap(e){if(e.cancelable)e.preventDefault();var n=Date.now();if(n-lt<40)return;lt=n;taps=taps.filter(function(t){return n-t<1000});if(taps.length>=16)return;taps.push(n);var dr=parseFloat(drate());if(s.e<dr)return;s.e=Math.max(0,s.e-dr);var g=Math.floor(s.tp*mult());s.c+=g;var t=e.touches?e.touches[0]:e;pop(t.clientX,t.clientY,'+'+g);if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');rn()}
-tb.addEventListener('touchstart',tap,{passive:false});tb.addEventListener('mousedown',tap);
-function pay(type,cb){if(!tg||!tg.openInvoice){alert('Откройте игру внутри Telegram');return}fetch('/invoice?type='+type,{method:'POST'}).then(function(r){return r.json()}).then(function(d){if(d.invoice_link)tg.openInvoice(d.invoice_link,function(st){if(st==='paid')cb()});else alert('Ошибка оплаты: '+(d.error||''))})}
-function setTab(t,p){['tabBiz','tabUpg','tabQst','tabTop','tabDon'].forEach(function(id){document.getElementById(id).classList.remove('act')});['paneBiz','paneUpg','paneQst','paneTop','paneDon'].forEach(function(id){document.getElementById(id).style.display='none'});document.getElementById(t).classList.add('act');document.getElementById(p).style.display='block'}
-document.getElementById('tabBiz').onclick=function(){setTab('tabBiz','paneBiz')};
-document.getElementById('tabUpg').onclick=function(){setTab('tabUpg','paneUpg')};
-document.getElementById('tabQst').onclick=function(){setTab('tabQst','paneQst');renderQst()};
-document.getElementById('tabTop').onclick=function(){setTab('tabTop','paneTop');syncTop()};
-document.getElementById('tabDon').onclick=function(){setTab('tabDon','paneDon')};
-document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
-document.getElementById('dRefill').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
-document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
-document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+=chestReward();sv();rn()})};
-document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
-document.getElementById('dVip').onclick=function(){pay('vip',function(){s.vip=true;sv();rn()})};
-document.getElementById('dDrone').onclick=function(){pay('drone',function(){s.drone=true;sv();rn()})};='+uid;var txt=encodeURIComponent('🌟 Погнали в Star Tycoon! '+u);if(tg)tg.openTelegramLink('https://'+'t.me/share/url?url=&text='+txt)};
-document.getElementById('inv').onclick=function(){
-  var u='https://'+'t.me/'+botUser+'?start='+uid;
-  var s='https://'+'t.me/share/url?url='+encodeURIComponent(u);
-  if(tg)tg.openTelegramLink(s);
-};
-function syncTop(){
-    
-  fetch('/api/top',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({id:uid,name:uname,score:Math.floor(s.c)})
-  }).then(function(r){return r.json()}).then(function(res){
-    if(res.total)document.getElementById('totUsr').innerText=res.total;
-    if(res.top){
-      var list=document.getElementById('topList');list.innerHTML='';
-      res.top.forEach(function(u,i){
-        var medal=i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':'#'+(i+1)+' ';
-        var row=document.createElement('div');row.className='top-row';
-        var left=document.createElement('span');left.innerText=medal+u.name;
-        var right=document.createElement('span');right.style.color='#facc15';right.innerText=Math.floor(u.score).toLocaleString('ru-RU')+' ⭐';
-        row.appendChild(left);row.appendChild(right);list.appendChild(row);
-      });
-    }
-  }).catch(function(){});
-}
-syncTop();setInterval(syncTop,15000);
-setInterval(function(){if(s.drone){s.c+=Math.floor(s.tp*mult()*2);sv();rn()}},1000);
-setInterval(function(){var c=cps(),ch=false;if(c>0){s.c+=c*mult()/10;ch=true}if(s.e<s.me){s.e=Math.min(s.me,s.e+regen());ch=true}if(ch)rn()},100);
-setInterval(sv,5000);
-rn();
+  var botUser='@StarTycoonTapBot';
+  var tg=window.Telegram&&window.Telegram.WebApp,uid=0,uname='Магнат';
+  if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){uid=tg.initDataUnsafe.user.id;uname=tg.initDataUnsafe.user.first_name||'Магнат'}}
+  document.getElementById('usr').innerText='Игрок: '+uname;
+  var base=[{id:0,n:'🌟 Мини-ферма',p:1,c:20},{id:1,n:'🛰️ Орбитальный майнер',p:12,c:220},{id:2,n:'🏭 Звёздная фабрика',p:90,c:2000},{id:3,n:'🌌 Галактический реактор',p:650,c:18000},{id:4,n:'🪐 Сфера Дайсона',p:4500,c:150000}];
+  var def={c:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{}};
+  var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st9')))}catch(e){s=def}
+  if(!s.b||s.b.length<5)s.b=[0,0,0,0,0];
+  if(!s.q)s.q={};
+  var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
+  function bonus(){return refs*5+(s.vip?20:0)+s.pr*25}
+  function mult(){return(1+bonus()/100)*(Date.now()<(s.turbo||0)?2:1)}
+  function cps(){return s.b.reduce(function(a,b,i){return a+b*base[i].p},0)}
+  function drate(){if(Date.now()<(s.inf||0))return 0;return Math.max(0.1,(0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1)).toFixed(2)}
+  function regen(){return 0.02+(s.rl-1)*0.015}
+  function chestReward(){return Math.max(300,Math.floor(cps()*mult()*1200))}
+  function sv(){s.lt=Date.now();try{localStorage.setItem('st9',JSON.stringify(s))}catch(e){}}
+  var offSec=Math.min(10800,Math.floor((Date.now()-(s.lt||Date.now()))/1000)),offEarn=Math.floor(offSec*cps()*mult());
+  if(offSec>60&&offEarn>0){
+    document.getElementById('offBox').style.display='block';
+    document.getElementById('offVal').innerText=offEarn.toLocaleString('ru-RU');
+    document.getElementById('offTake').onclick=function(){s.c+=offEarn;document.getElementById('offBox').style.display='none';sv();rn()};
+    document.getElementById('offD2').onclick=function(){pay('offline',function(){s.c+=offEarn*2;document.getElementById('offBox').style.display='none';sv();rn()})};
+  }
+  var today=new Date().toDateString();
+  document.getElementById('dy').onclick=function(){if(s.ld===today){alert('Уже получено сегодня!');return}var rwr=s.day*150*Math.max(1,s.pr+1);s.c+=rwr;s.ld=today;s.day++;alert('Бонус дня: +'+rwr+' ⭐');sv();rn()};
+  function pop(x,y,t){var e=document.createElement('div');e.className='plus';e.innerText=t;e.style.left=(x-15)+'px';e.style.top=(y-25)+'px';document.body.appendChild(e);setTimeout(function(){e.remove()},600)}
+  window.buy=function(i){var c=Math.floor(base[i].c*Math.pow(1.18,s.b[i]));if(s.c>=c){s.c-=c;s.b[i]++;sv();rn()}};
+  document.getElementById('bt').onclick=function(){if(s.c>=s.tc){s.c-=s.tc;s.tp+=Math.max(1,Math.floor(s.tl*0.6));s.tl++;s.tc=Math.floor(s.tc*1.65);sv();rn()}};
+  document.getElementById('bd').onclick=function(){if(s.c>=s.dc){s.c-=s.dc;s.dl++;s.dc=Math.floor(s.dc*1.75);sv();rn()}};
+  document.getElementById('be').onclick=function(){if(s.c>=s.ec){s.c-=s.ec;s.el++;s.me+=25;s.e=Math.min(s.me,s.e+25);s.ec=Math.floor(s.ec*1.65);sv();rn()}};
+  document.getElementById('br').onclick=function(){if(s.c>=s.rc){s.c-=s.rc;s.rl++;s.rc=Math.floor(s.rc*1.85);sv();rn()}};
+  document.getElementById('bp').onclick=function(){if(s.c>=50000){s.pr++;s.c=0;s.tp=1;s.tl=1;s.tc=15;s.dl=1;s.dc=25;s.el=1;s.ec=25;s.rl=1;s.rc=30;s.e=100;s.me=100;s.b=[0,0,0,0,0];sv();rn()}};
+  function fmtTime(ms){var sec=Math.max(0,Math.ceil((ms-Date.now())/1000));return sec>0?' ('+Math.floor(sec/60)+':'+(sec%60<10?'0':'')+(sec%60)+')':''}
+  var quests=[
+    {id:'q1',t:'Первые шаги',d:'Накопи 1 000 очков',r:500,chk:function(){return s.c>=1000}},
+    {id:'q2',t:'Магнат',d:'Накопи 50 000 очков',r:15000,chk:function(){return s.c>=50000}},
+    {id:'q3',t:'Командный игрок',d:'Пригласи 1 друга',r:5000,chk:function(){return refs>=1}},
+    {id:'q4',t:'Лидер мнений',d:'Пригласи 5 друзей',r:30000,chk:function(){return refs>=5}},
+    {id:'q5',t:'Владелец бизнеса',d:'Купи любой бизнес',r:2000,chk:function(){return s.b.some(function(x){return x>0})}}
+  ];
+  function renderQst(){
+    var box=document.getElementById('paneQst');box.innerHTML='';
+    var sorted=quests.slice().sort(function(a,b){return (s.q[a.id]?1:0)-(s.q[b.id]?1:0)});
+    sorted.forEach(function(q){
+      var done=s.q[q.id],ok=q.chk();
+      var div=document.createElement('div');div.className='item';
+      var info=document.createElement('div');
+      info.innerHTML='<b>'+q.t+'</b><br><small style="color:#94a3b8">'+q.d+' (+'+q.r.toLocaleString('ru-RU')+' ⭐)</small>';
+      var btn=document.createElement('button');btn.className='buy';
+      if(done){
+        btn.innerText='Получено';btn.style.background='#16a34a';btn.style.opacity='0.85';btn.style.cursor='default';
+      }else if(ok){
+        btn.innerText='Забрать';btn.style.background='#3b82f6';
+        btn.onclick=function(){s.q[q.id]=1;s.c+=q.r;sv();rn();renderQst()};
+      }else{
+        btn.innerText='В процессе';btn.disabled=true;
+      }
+      div.appendChild(info);div.appendChild(btn);box.appendChild(div);
+    });
+  }
+  function rn(){
+    var m=mult();
+    document.getElementById('sc').innerText=Math.floor(s.c).toLocaleString('ru-RU');
+    document.getElementById('tp').innerText=Math.floor(s.tp*m).toLocaleString('ru-RU');
+    document.getElementById('cps').innerText=Math.floor(cps()*m).toLocaleString('ru-RU');
+    document.getElementById('bon').innerText=bonus()+(Date.now()<(s.turbo||0)?' (x2)':'');
+    document.getElementById('drTxt').innerText=drate();
+    document.getElementById('rc').innerText=refs;document.getElementById('rbn').innerText=refs*5;
+    document.getElementById('df').innerText=s.day;document.getElementById('dy').disabled=(s.ld===today);
+    document.getElementById('chVal').innerText=chestReward().toLocaleString('ru-RU');
+    document.getElementById('tbTimer').innerText=fmtTime(s.turbo||0);
+    document.getElementById('infTimer').innerText=fmtTime(s.inf||0);
+    var dv=document.getElementById('dVip');if(s.vip){dv.innerText='Куплено';dv.disabled=true}
+    var dd=document.getElementById('dDrone');if(s.drone){dd.innerText='Активен';dd.disabled=true}
+    document.getElementById('tl').innerText=s.tl;document.getElementById('tn').innerText=Math.max(1,Math.floor(s.tl*0.6));
+    var b=document.getElementById('bt');b.innerText=s.tc.toLocaleString('ru-RU');b.disabled=s.c<s.tc;
+    document.getElementById('dl').innerText=s.dl;var bd=document.getElementById('bd');bd.innerText=s.dc.toLocaleString('ru-RU');bd.disabled=s.c<s.dc;
+    document.getElementById('el').innerText=s.el;var be=document.getElementById('be');be.innerText=s.ec.toLocaleString('ru-RU');be.disabled=s.c<s.ec;
+    document.getElementById('rl').innerText=s.rl;var br=document.getElementById('br');br.innerText=s.rc.toLocaleString('ru-RU');br.disabled=s.c<s.rc;
+    document.getElementById('pr').innerText=s.pr;document.getElementById('bp').disabled=s.c<50000;
+    var q=s.e/s.me,tb=document.getElementById('tb');
+    tb.style.opacity=.25+.75*q;tb.style.filter='grayscale('+Math.round((1-q)*100)+'%)';
+    document.getElementById('et').innerText=Math.floor(s.e);document.getElementById('em').innerText=s.me;document.getElementById('eb').style.width=(q*100)+'%';
+    var l=document.getElementById('sl');l.innerHTML='';
+    base.forEach(function(x,i){var c=Math.floor(x.c*Math.pow(1.18,s.b[i])),d=document.createElement('div');d.className='item';d.innerHTML='<div><b>'+x.n+'</b> ('+s.b[i]+')<br><small style="color:#94a3b8">+'+Math.floor(x.p*m)+' ⭐/с</small></div><button class="buy" onclick="buy('+i+')" '+(s.c<c?'disabled':'')+'>'+c.toLocaleString('ru-RU')+'</button>';l.appendChild(d)});
+  }
+  var lt=0,taps=[],tb=document.getElementById('tb');
+  function tap(e){if(e.cancelable)e.preventDefault();var n=Date.now();if(n-lt<40)return;lt=n;taps=taps.filter(function(t){return n-t<1000});if(taps.length>=16)return;taps.push(n);var dr=parseFloat(drate());if(s.e<dr)return;s.e=Math.max(0,s.e-dr);var g=Math.floor(s.tp*mult());s.c+=g;var t=e.touches?e.touches[0]:e;pop(t.clientX,t.clientY,'+'+g);if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light');rn()}
+  tb.addEventListener('touchstart',tap,{passive:false});tb.addEventListener('mousedown',tap);
+  function pay(type,cb){if(!tg||!tg.openInvoice){alert('Откройте игру внутри Telegram');return}fetch('/invoice?type='+type,{method:'POST'}).then(function(r){return r.json()}).then(function(d){if(d.invoice_link)tg.openInvoice(d.invoice_link,function(st){if(st==='paid')cb()});else alert('Ошибка оплаты: '+(d.error||''))})}
+  function setTab(t,p){['tabBiz','tabUpg','tabQst','tabTop','tabDon'].forEach(function(id){document.getElementById(id).classList.remove('act')});['paneBiz','paneUpg','paneQst','paneTop','paneDon'].forEach(function(id){document.getElementById(id).style.display='none'});document.getElementById(t).classList.add('act');document.getElementById(p).style.display='block'}
+  document.getElementById('tabBiz').onclick=function(){setTab('tabBiz','paneBiz')};
+  document.getElementById('tabUpg').onclick=function(){setTab('tabUpg','paneUpg')};
+  document.getElementById('tabQst').onclick=function(){setTab('tabQst','paneQst');renderQst()};
+  document.getElementById('tabTop').onclick=function(){setTab('tabTop','paneTop');syncTop()};
+  document.getElementById('tabDon').onclick=function(){setTab('tabDon','paneDon')};
+  document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
+  document.getElementById('dRefill').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
+  document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
+  document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+=chestReward();sv();rn()})};
+  document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
+  document.getElementById('dVip').onclick=function(){pay('vip',function(){s.vip=true;sv();rn()})};
+  document.getElementById('dDrone').onclick=function(){pay('drone',function(){s.drone=true;sv();rn()})};
+  document.getElementById('inv').onclick=function(){
+    var u='https://t.me;
+    var sh='https://t.me;
+    if(tg)tg.openTelegramLink(sh);
+  };
+  function syncTop(){
+    fetch('/api/top',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:uid,name:uname,score:Math.floor(s.c)})
+    }).then(function(r){return r.json()}).then(function(res){
+      if(res.total)document.getElementById('totUsr').innerText=res.total;
+      if(res.top){
+        var list=document.getElementById('topList');list.innerHTML='';
+        res.top.forEach(function(u,i){
+          var medal=i===0?'🥇 ':i===1?'🥈 ':i===2?'🥉 ':'#'+(i+1)+' ';
+          var row=document.createElement('div');row.className='top-row';
+          var left=document.createElement('span');left.innerText=medal+u.name;
+          var right=document.createElement('span');right.style.color='#facc15';right.innerText=Math.floor(u.score).toLocaleString('ru-RU')+' ⭐';
+          row.appendChild(left);row.appendChild(right);list.appendChild(row);
+        });
+      }
+    }).catch(function(){});
+  }
+  syncTop();setInterval(syncTop,15000);
+  setInterval(function(){if(s.drone){s.c+=Math.floor(s.tp*mult()*2);sv();rn()}},1000);
+  setInterval(function(){var c=cps(),ch=false;if(c>0){s.c+=c*mult()/10;ch=true}if(s.e<s.me){s.e=Math.min(s.me,s.e+regen());ch=true}if(ch)rn()},100);
+  setInterval(sv,5000);
+  rn();
 });
 </script>
 </body>
