@@ -80,6 +80,7 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
   <div class="item"><div><b>🤖 Авто-дрон навсегда</b><br><small style="color:#94a3b8">2 авто-клика/сек без траты %</small></div><button class="don" id="dDrone" type="button">30 ⭐</button></div>
 </div>
 <script>
+window.onerror=function(m,u,l){alert('Ошибка в строке '+l+': '+m)};
 window.addEventListener('DOMContentLoaded',function(){
 var tg=window.Telegram&&window.Telegram.WebApp,uid=0,uname='Магнат';
 if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user){uid=tg.initDataUnsafe.user.id;uname=tg.initDataUnsafe.user.first_name||'Магнат'}}
