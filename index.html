@@ -190,7 +190,7 @@ document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+
 document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
 document.getElementById('dVip').onclick=function(){pay('vip',function(){s.vip=true;sv();rn()})};
 document.getElementById('dDrone').onclick=function(){pay('drone',function(){s.drone=true;sv();rn()})};='+uid;var txt=encodeURIComponent('🌟 Погнали в Star Tycoon! '+u);if(tg)tg.openTelegramLink('https://'+'t.me/share/url?url=&text='+txt)};
-document.getElementById('inv').onclick=function(){if(tg)tg.openTelegramLink('https://t.me)};                                                   
+document.getElementById('inv').onclick=function(){var u=['https:/','t.me',botUser].join('/')+'?start='+uid;if(tg)tg.openTelegramLink(['https:/','t.me','share','url'].join('/')+'?url='+encodeURIComponent(u))};
 function syncTop(){
   fetch('/api/top',{
     method:'POST',
