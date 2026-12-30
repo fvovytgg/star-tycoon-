@@ -18,7 +18,7 @@ async def start(message: types.Message):
     ])
     await message.answer(
         "Добро пожаловать в **Star Tycoon**!\n\n"
-        "Тапай по звезде, покупай бизнесы и следи за её энергией.",
+        "Тапай по звезде, прокачивай силу клика и строй космическую империю.",
         reply_markup=kb,
         parse_mode="Markdown"
     )
@@ -35,14 +35,17 @@ async def index(request):
     return web.FileResponse("index.html")
 
 async def create_invoice(request):
-    link = await bot.create_invoice_link(
-        title="Восстановление звезды",
-        description="Мгновенно заряжает звезду на 100%",
-        payload="restore_star",
-        currency="XTR",
-        prices=[LabeledPrice(label="Заряд 100%", amount=5)]
-    )
-    return web.json_response({"invoice_link": link})
+    try:
+        link = await bot.create_invoice_link(
+            title="Восстановление звезды",
+            description="Мгновенно заряжает звезду на 100%",
+            payload="restore_star",
+            currency="XTR",
+            prices=[LabeledPrice(label="Заряд 100%", amount=5)]
+        )
+        return web.json_response({"invoice_link": link})
+    except Exception as e:
+        return web.json_response({"error": str(e)}, status=500)
 
 async def main():
     app = web.Application()
