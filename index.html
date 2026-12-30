@@ -91,9 +91,9 @@ window.addEventListener('DOMContentLoaded',function(){
   var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st9')))}catch(e){s=def}
   if(!s.b||s.b.length<5)s.b=[0,0,0,0,0];
   if(!s.q)s.q={};
-  if(s.pb===undefined)s.pb=s.pr*25;
+  if(!s.pb||s.pb<s.pr*25)s.pb=s.pr*25;
   var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
-  function prCost(){return Math.floor(50000*Math.pow(2.5,s.pr))}
+  function prCost(){return Math.floor(50000*Math.pow(1.6,s.pr))}
   function prBonus(){var req=prCost();if(s.c<req)return 25;return 25+Math.floor(((s.c-req)/req)*5)}
   function bonus(){return refs*5+(s.vip?20:0)+s.pb}
   function mult(){return(1+bonus()/100)*(Date.now()<(s.turbo||0)?2:1)}
