@@ -122,7 +122,6 @@ var quests=[
   {id:'q5',t:'Владелец бизнеса',d:'Купи любой бизнес',r:2000,chk:function(){return s.b.some(function(x){return x>0})}}
 ];
 function renderQst(){
-function renderQst(){
   var box=document.getElementById('paneQst');box.innerHTML='';
   var sorted=quests.slice().sort(function(a,b){return (s.q[a.id]?1:0)-(s.q[b.id]?1:0)});
   sorted.forEach(function(q){
