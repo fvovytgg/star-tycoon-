@@ -19,6 +19,9 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 .ebar{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .15s}
 .don{background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;border:none;padding:8px 11px;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer;margin:3px}
 .don:disabled{opacity:.5}
+.tabs{display:flex;gap:8px;margin:14px 0 10px;border-bottom:1px solid #334155;padding-bottom:8px}
+.tab{flex:1;background:#1e293b;color:#94a3b8;border:none;padding:10px;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer}
+.tab.act{background:#3b82f6;color:#fff;box-shadow:0 2px 10px rgba(59,130,246,.4)}
 .box{background:#1e293b;border-radius:12px;padding:11px;margin:10px 0;text-align:left}
 .shop h3{margin:14px 0 8px;font-size:15px;color:#e2e8f0;text-align:left}
 .item{background:#1e293b;border-radius:12px;padding:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;text-align:left}
@@ -45,16 +48,20 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 <button class="don" id="inv" type="button" style="background:#0ea5e9">👥 Друзья: <span id="rc">0</span> (+<span id="rbn">0</span>%)</button>
 <button class="don" id="dy" type="button" style="background:#10b981">🎁 День <span id="dd">1</span></button>
 </div>
-<div class="shop">
-<h3>Прокачка клика и энергии</h3>
+<div class="tabs">
+<button class="tab act" id="tabBiz" type="button">🏭 Бизнесы</button>
+<button class="tab" id="tabUpg" type="button">⚡ Прокачка</button>
+</div>
+<div class="shop" id="paneBiz">
+<div id="sl"></div>
+<h3>Престиж (Сверхновая)</h3>
+<div class="item"><div><b>🌌 Перерождение</b> (<span id="pr">0</span>)<br><small style="color:#94a3b8">Сброс за +25% к доходу навсегда</small></div><button class="buy p" id="bp" type="button">500 000 ⭐</button></div>
+</div>
+<div class="shop" id="paneUpg" style="display:none">
 <div class="item"><div><b>⚡ Сила тапа</b> (ур. <span id="tl">1</span>)<br><small style="color:#94a3b8">+<span id="tn">1</span> за клик (выше расход %)</small></div><button class="buy g" id="bt" type="button">25 ⭐</button></div>
 <div class="item"><div><b>🛡 Стабилизатор</b> (ур. <span id="dl">1</span>)<br><small style="color:#94a3b8">Снижает расход % на -15%</small></div><button class="buy g" id="bd" type="button">40 ⭐</button></div>
 <div class="item"><div><b>🔋 Ёмкость звезды</b> (ур. <span id="el">1</span>)<br><small style="color:#94a3b8">+25% к макс. яркости</small></div><button class="buy g" id="be" type="button">50 ⭐</button></div>
 <div class="item"><div><b>⚡ Скорость заряда</b> (ур. <span id="rl">1</span>)<br><small style="color:#94a3b8">Быстрее восстанавливает %</small></div><button class="buy g" id="br" type="button">60 ⭐</button></div>
-<h3>Твой бизнес (Тайкун)</h3>
-<div id="sl"></div>
-<h3>Престиж (Сверхновая)</h3>
-<div class="item"><div><b>🌌 Перерождение</b> (<span id="pr">0</span>)<br><small style="color:#94a3b8">Сброс за +25% к доходу навсегда</small></div><button class="buy p" id="bp" type="button">500 000 ⭐</button></div>
 <h3>🏆 Топ-10 магнатов</h3>
 <div class="box" id="topList"><small style="color:#94a3b8">Загрузка...</small></div>
 </div>
@@ -112,6 +119,8 @@ function pay(type,onOk){if(!tg||!tg.openInvoice){alert('Откройте игр�
 document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
 document.getElementById('vb').onclick=function(){if(!s.vip)pay('vip',function(){s.vip=true;sv();rn()})};
 document.getElementById('inv').onclick=function(){var dom='t'+'.me';var u='https://'+dom+'/StarTycoonTapBot?start='+uid;var txt=encodeURIComponent('Залетай в Star Tycoon! Тапай звезду и строй империю 🚀');if(tg&&tg.openTelegramLink)tg.openTelegramLink('https://'+dom+'/share/url?url='+encodeURIComponent(u)+'&text='+txt)};
+document.getElementById('tabBiz').onclick=function(){this.classList.add('act');document.getElementById('tabUpg').classList.remove('act');document.getElementById('paneBiz').style.display='block';document.getElementById('paneUpg').style.display='none'};
+document.getElementById('tabUpg').onclick=function(){this.classList.add('act');document.getElementById('tabBiz').classList.remove('act');document.getElementById('paneUpg').style.display='block';document.getElementById('paneBiz').style.display='none'};
 function syncTop(){fetch('/api/top',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:uid,name:uname,score:Math.floor(s.c)})}).then(function(r){return r.json()}).then(function(d){var box=document.getElementById('topList');box.innerHTML='';if(!d.top||!d.top.length){box.innerText='Пока пусто — стань первым!';return}d.top.forEach(function(u,i){var r=document.createElement('div');r.className='top-row';var s1=document.createElement('span');s1.innerText=(i+1)+'. '+u.name;var s2=document.createElement('b');s2.innerText=u.score.toLocaleString('ru-RU')+' ⭐';r.appendChild(s1);r.appendChild(s2);box.appendChild(r)})}).catch(function(){})}
 syncTop();setInterval(syncTop,15000);
 setInterval(function(){var c=cps(),ch=false;if(c>0){s.c+=(c*mult())/10;ch=true}if(s.e<s.me){s.e=Math.min(s.me,s.e+regen());ch=true}if(ch){sv();rn()}},100);
