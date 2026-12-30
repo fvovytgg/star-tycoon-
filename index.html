@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Star Tycoon</title>
-    <script src="https://telegram.org"></script>
+  <script src="https://telegram.org"></script>
   <style>
     body {
       margin: 0; padding: 16px; font-family: sans-serif;
@@ -18,6 +18,7 @@
       background: radial-gradient(circle, #fde047, #eab308);
       font-size: 70px; box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
       cursor: pointer; transition: transform 0.08s;
+      -webkit-tap-highlight-color: transparent;
     }
     .tap-btn:active { transform: scale(0.92); }
     .shop { margin-top: 24px; text-align: left; }
@@ -37,7 +38,7 @@
   <div class="score" id="score">0</div>
   <div class="income">Пассивный доход: <span id="cps">0</span> / сек</div>
 
-  <button class="tap-btn" id="tapBtn">⭐</button>
+  <button class="tap-btn" id="tapBtn" type="button">⭐</button>
 
   <div class="shop">
     <h3>Твой бизнес (Тайкун)</h3>
@@ -45,13 +46,15 @@
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-    if (tg.initDataUnsafe?.user) {
-      document.getElementById('user').innerText = 'Магнат: ' + tg.initDataUnsafe.user.first_name;
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        document.getElementById('user').innerText = 'Магнат: ' + tg.initDataUnsafe.user.first_name;
+      }
     }
 
-    let state = JSON.parse(localStorage.getItem('starTycoon')) || {
+    var defaultState = {
       coins: 0,
       tapPower: 1,
       items: [
@@ -62,56 +65,71 @@
       ]
     };
 
+    var state;
+    try {
+      state = JSON.parse(localStorage.getItem('starTycoon')) || defaultState;
+    } catch (e) {
+      state = defaultState;
+    }
+
     function getCps() {
-      return state.items.reduce((sum, item) => sum + item.cps * item.count, 0);
+      var sum = 0;
+      for (var i = 0; i < state.items.length; i++) {
+        sum += state.items[i].cps * state.items[i].count;
+      }
+      return sum;
     }
 
     function save() {
-      localStorage.setItem('starTycoon', JSON.stringify(state));
+      try {
+        localStorage.setItem('starTycoon', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function buyItem(id) {
+      var item = state.items[id];
+      if (state.coins >= item.cost) {
+        state.coins -= item.cost;
+        item.count += 1;
+        item.cost = Math.floor(item.cost * 1.45);
+        save();
+        render();
+      }
     }
 
     function render() {
       document.getElementById('score').innerText = Math.floor(state.coins);
       document.getElementById('cps').innerText = getCps();
-      const list = document.getElementById('shopList');
+      var list = document.getElementById('shopList');
       list.innerHTML = '';
-      state.items.forEach(item => {
-        const div = document.createElement('div');
+      for (var i = 0; i < state.items.length; i++) {
+        var item = state.items[i];
+        var div = document.createElement('div');
         div.className = 'item';
-        div.innerHTML = `
-          <div>
-            <b>${item.name}</b> (ур. ${item.count})<br>
-            <small style="color:#94a3b8">+${item.cps}/сек</small>
-          </div>
-          <button class="buy-btn" ${state.coins < item.cost ? 'disabled' : ''} onclick="buy(${item.id})">
-            ${item.cost} ⭐
-          </button>
-        `;
+        div.innerHTML =
+          '<div><b>' + item.name + '</b> (ур. ' + item.count + ')<br>' +
+          '<small style="color:#94a3b8">+' + item.cps + '/сек</small></div>' +
+          '<button class="buy-btn" type="button" ' + (state.coins < item.cost ? 'disabled' : '') +
+          ' onclick="buyItem(' + item.id + ')">' + item.cost + ' ⭐</button>';
         list.appendChild(div);
-      });
+      }
     }
 
-    document.getElementById('tapBtn').onclick = () => {
+    document.getElementById('tapBtn').addEventListener('click', function () {
       state.coins += state.tapPower;
-      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-      save(); render();
-    };
-
-    window.buy = (id) => {
-      const item = state.items[id];
-      if (state.coins >= item.cost) {
-        state.coins -= item.cost;
-        item.count += 1;
-        item.cost = Math.floor(item.cost * 1.45);
-        save(); render();
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
       }
-    };
+      save();
+      render();
+    });
 
-    setInterval(() => {
-      const cps = getCps();
+    setInterval(function () {
+      var cps = getCps();
       if (cps > 0) {
         state.coins += cps / 10;
-        save(); render();
+        save();
+        render();
       }
     }, 100);
 
@@ -119,3 +137,4 @@
   </script>
 </body>
 </html>
+
