@@ -1,9 +1,9 @@
 import asyncio
 import os
 from aiohttp import web
-from aiogram import Bot, Dispatcher, types
+from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, LabeledPrice
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = os.getenv("WEBAPP_URL")
@@ -18,17 +18,36 @@ async def start(message: types.Message):
     ])
     await message.answer(
         "Добро пожаловать в **Star Tycoon**!\n\n"
-        "Тапай по звезде, покупай космические бизнесы и строй свою империю.",
+        "Тапай по звезде, покупай бизнесы и следи за её энергией.",
         reply_markup=kb,
         parse_mode="Markdown"
     )
 
+@dp.pre_checkout_query()
+async def pre_checkout(query: types.PreCheckoutQuery):
+    await query.answer(ok=True)
+
+@dp.message(F.successful_payment)
+async def success_payment(message: types.Message):
+    await message.answer("⚡ Звезда полностью заряжена! Возвращайся в игру.")
+
 async def index(request):
     return web.FileResponse("index.html")
+
+async def create_invoice(request):
+    link = await bot.create_invoice_link(
+        title="Восстановление звезды",
+        description="Мгновенно заряжает звезду на 100%",
+        payload="restore_star",
+        currency="XTR",
+        prices=[LabeledPrice(label="Заряд 100%", amount=5)]
+    )
+    return web.json_response({"invoice_link": link})
 
 async def main():
     app = web.Application()
     app.router.add_get("/", index)
+    app.router.add_post("/invoice", create_invoice)
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.getenv("PORT", 8080))
