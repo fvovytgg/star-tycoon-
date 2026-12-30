@@ -184,8 +184,8 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
   document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+=chestReward();sv();rn()})};
   document.getElementById('inv').onclick=function(){
-    var u='https://t.me;
-    var sh='https://t.me;
+    var u='https://'+'t.me/'+botUser+'?start='+uid;
+    var sh='https://'+'t.me/share/url?url='+encodeURIComponent(u);
     if(tg)tg.openTelegramLink(sh);
   };
   function syncTop(){
