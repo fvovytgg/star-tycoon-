@@ -1,204 +1,80 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Star Tycoon</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    body {
-      margin: 0; padding: 16px; font-family: sans-serif;
-      background: #0f172a; color: #fff; text-align: center;
-      user-select: none; -webkit-user-select: none;
-    }
-    .score { font-size: 36px; font-weight: bold; color: #facc15; margin: 8px 0 4px; }
-    .income { font-size: 14px; color: #94a3b8; margin-bottom: 16px; }
-    .star-wrap {
-      height: 185px; display: flex; align-items: center; justify-content: center;
-    }
-    .tap-btn {
-      width: 170px; height: 170px; border-radius: 50%; border: none;
-      background: radial-gradient(circle, #fde047, #eab308);
-      font-size: 70px; box-shadow: 0 0 35px rgba(250, 204, 21, 0.7);
-      cursor: pointer; transition: transform 0.1s, opacity 0.2s, filter 0.2s, box-shadow 0.2s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .tap-btn:active { transform: scale(0.92); }
-    .energy-box { margin: 10px auto 14px; max-width: 260px; }
-    .energy-bar-bg {
-      width: 100%; height: 10px; background: #1e293b; border-radius: 6px; overflow: hidden; margin-top: 4px;
-    }
-    .energy-bar {
-      height: 100%; width: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.15s;
-    }
-    .donate-btn {
-      background: linear-gradient(90deg, #8b5cf6, #ec4899);
-      color: #fff; border: none; padding: 10px 18px; border-radius: 10px;
-      font-weight: bold; font-size: 14px; cursor: pointer; margin-bottom: 8px;
-      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
-    }
-    .donate-btn:disabled { opacity: 0.5; }
-    .shop { margin-top: 18px; text-align: left; }
-    .item {
-      background: #1e293b; border-radius: 12px; padding: 12px;
-      margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .buy-btn {
-      background: #3b82f6; color: #fff; border: none; padding: 8px 14px;
-      border-radius: 8px; font-weight: bold; cursor: pointer;
-    }
-    .buy-btn:disabled { background: #475569; opacity: 0.6; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Star Tycoon</title>
+<script src="https://telegram.org"></script>
+<style>
+body{margin:0;padding:16px;font-family:sans-serif;background:#0f172a;color:#fff;text-align:center;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+.score{font-size:36px;font-weight:bold;color:#facc15;margin:6px 0 2px}
+.income{font-size:13px;color:#94a3b8;margin-bottom:12px}
+.wrap{position:relative;height:185px;display:flex;align-items:center;justify-content:center}
+.tap{width:170px;height:170px;border-radius:50%;border:none;background:radial-gradient(circle,#fde047,#eab308);font-size:70px;box-shadow:0 0 35px rgba(250,204,21,.7);cursor:pointer;transition:transform .06s,opacity .2s,filter .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tap.p{transform:scale(.91)}
+.plus{position:absolute;font-size:22px;font-weight:bold;color:#fde047;pointer-events:none;animation:up .6s ease-out forwards}
+@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-65px)}}
+.ebox{margin:8px auto 12px;max-width:260px}
+.ebg{width:100%;height:10px;background:#1e293b;border-radius:6px;overflow:hidden;margin-top:4px}
+.ebar{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .15s}
+.don{background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:bold;font-size:14px;cursor:pointer;margin-bottom:6px}
+.don:disabled{opacity:.5}
+.shop{margin-top:16px;text-align:left}
+.shop h3{margin:14px 0 8px;font-size:16px;color:#e2e8f0}
+.item{background:#1e293b;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.buy{background:#3b82f6;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;min-width:82px}
+.buy.g{background:#10b981}
+.buy:disabled{background:#475569;opacity:.6}
+</style>
 </head>
 <body>
-  <div id="user" style="font-size:13px; color:#64748b;">Star Tycoon</div>
-  <div class="score" id="score">0</div>
-  <div class="income">Пассивный доход: <span id="cps">0</span> / сек</div>
-
-  <div class="star-wrap">
-    <button class="tap-btn" id="tapBtn" type="button">⭐</button>
-  </div>
-
-  <div class="energy-box">
-    <div style="font-size:13px; color:#cbd5e1;">Яркость звезды: <b id="energyText">100</b>%</div>
-    <div class="energy-bar-bg"><div class="energy-bar" id="energyBar"></div></div>
-  </div>
-
-  <button class="donate-btn" id="restoreBtn" type="button">⚡ Восстановить звезду (5 ⭐)</button>
-
-  <div class="shop">
-    <h3>Твой бизнес (Тайкун)</h3>
-    <div id="shopList"></div>
-  </div>
-
-  <script>
-    var tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.expand();
-      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        document.getElementById('user').innerText = 'Магнат: ' + tg.initDataUnsafe.user.first_name;
-      }
-    }
-
-    var defaultState = {
-      coins: 0,
-      tapPower: 1,
-      energy: 100,
-      maxEnergy: 100,
-      items: [
-        { id: 0, name: '🌟 Мини-ферма', cps: 1, cost: 15, count: 0 },
-        { id: 1, name: '🛰 Орбитальный майнер', cps: 10, cost: 120, count: 0 },
-        { id: 2, name: '🏭 Звёздная фабрика', cps: 75, cost: 900, count: 0 },
-        { id: 3, name: '🏦 Галактический банк', cps: 450, cost: 5000, count: 0 }
-      ]
-    };
-
-    var state;
-    try {
-      state = JSON.parse(localStorage.getItem('starTycoon')) || defaultState;
-      if (typeof state.energy !== 'number') state.energy = 100;
-      if (typeof state.maxEnergy !== 'number') state.maxEnergy = 100;
-    } catch (e) {
-      state = defaultState;
-    }
-
-    function getCps() {
-      var sum = 0;
-      for (var i = 0; i < state.items.length; i++) {
-        sum += state.items[i].cps * state.items[i].count;
-      }
-      return sum;
-    }
-
-    function save() {
-      try { localStorage.setItem('starTycoon', JSON.stringify(state)); } catch (e) {}
-    }
-
-    function updateStarVisual() {
-      var ratio = state.energy / state.maxEnergy;
-      var btn = document.getElementById('tapBtn');
-      btn.style.opacity = 0.25 + 0.75 * ratio;
-      btn.style.filter = 'grayscale(' + Math.round((1 - ratio) * 100) + '%)';
-      btn.style.boxShadow = '0 0 ' + Math.round(35 * ratio) + 'px rgba(250, 204, 21, ' + (0.7 * ratio) + ')';
-      document.getElementById('energyText').innerText = Math.ceil(state.energy);
-      document.getElementById('energyBar').style.width = (ratio * 100) + '%';
-    }
-
-    function buyItem(id) {
-      var item = state.items[id];
-      if (state.coins >= item.cost) {
-        state.coins -= item.cost;
-        item.count += 1;
-        item.cost = Math.floor(item.cost * 1.45);
-        save(); render();
-      }
-    }
-
-    function render() {
-      document.getElementById('score').innerText = Math.floor(state.coins);
-      document.getElementById('cps').innerText = getCps();
-      updateStarVisual();
-
-      var list = document.getElementById('shopList');
-      list.innerHTML = '';
-      for (var i = 0; i < state.items.length; i++) {
-        var item = state.items[i];
-        var div = document.createElement('div');
-        div.className = 'item';
-        div.innerHTML =
-          '<div><b>' + item.name + '</b> (ур. ' + item.count + ')<br>' +
-          '<small style="color:#94a3b8">+' + item.cps + '/сек</small></div>' +
-          '<button class="buy-btn" type="button" ' + (state.coins < item.cost ? 'disabled' : '') +
-          ' onclick="buyItem(' + item.id + ')">' + item.cost + ' ⭐</button>';
-        list.appendChild(div);
-      }
-    }
-
-    document.getElementById('tapBtn').addEventListener('click', function () {
-      if (state.energy >= 2) {
-        state.coins += state.tapPower;
-        state.energy = Math.max(0, state.energy - 2);
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        save(); render();
-      } else if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.notificationOccurred('error');
-      }
-    });
-
-    document.getElementById('restoreBtn').addEventListener('click', function () {
-      var btn = this;
-      btn.disabled = true;
-      btn.innerText = 'Открываем оплату...';
-      fetch('/invoice', { method: 'POST' })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          btn.disabled = false;
-          btn.innerText = '⚡ Восстановить звезду (5 ⭐)';
-          if (tg && tg.openInvoice && data.invoice_link) {
-            tg.openInvoice(data.invoice_link, function (status) {
-              if (status === 'paid') {
-                state.energy = state.maxEnergy;
-                save(); render();
-              }
-            });
-          }
-        })
-        .catch(function () {
-          btn.disabled = false;
-          btn.innerText = '⚡ Восстановить звезду (5 ⭐)';
-        });
-    });
-
-    setInterval(function () {
-      var cps = getCps();
-      if (cps > 0) state.coins += cps / 10;
-      if (state.energy < state.maxEnergy) {
-        state.energy = Math.min(state.maxEnergy, state.energy + 0.15);
-      }
-      save(); render();
-    }, 100);
-
-    render();
-  </script>
+<div id="usr" style="font-size:13px;color:#64748b">Star Tycoon</div>
+<div class="score" id="sc">0</div>
+<div class="income">За клик: <b style="color:#34d399">+<span id="tp">1</span></b> | Пассив: <b style="color:#60a5fa">+<span id="cps">0</span>/сек</b></div>
+<div class="wrap" id="wr"><button class="tap" id="tb" type="button">⭐</button></div>
+<div class="ebox">
+<div style="font-size:13px;color:#cbd5e1">Яркость звезды: <b id="et">100</b>%</div>
+<div class="ebg"><div class="ebar" id="eb"></div></div>
+</div>
+<button class="don" id="rb" type="button">⚡ Восстановить звезду (5 ⭐)</button>
+<div class="shop">
+<h3>Усиление клика</h3>
+<div class="item">
+<div><b>⚡ Сила тапа</b> (ур. <span id="tl">1</span>)<br><small style="color:#94a3b8">+<span id="tn">1</span> за клик</small></div>
+<button class="buy g" id="bt" type="button">25 ⭐</button>
+</div>
+<h3>Твой бизнес (Тайкун)</h3>
+<div id="sl"></div>
+</div>
+<script>
+var tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe&&tg.initDataUnsafe.user)document.getElementById('usr').innerText='Магнат: '+tg.initDataUnsafe.user.first_name;}
+var def={c:0,tp:1,tl:1,tc:25,e:100,me:100,it:[{id:0,n:'🌟 Мини-ферма',p:1,c:20,k:0},{id:1,n:'🛰 Орбитальный майнер',p:12,c:220,k:0},{id:2,n:'🏭 Звёздная фабрика',p:90,c:2200,k:0},{id:3,n:'🏦 Галактический банк',p:650,c:20000,k:0},{id:4,n:'🌌 Сфера Дайсона',p:5000,c:180000,k:0},{id:5,n:'🕳 Сингулярность',p:40000,c:1500000,k:0}]};
+var s;try{s=JSON.parse(localStorage.getItem('st5'))||def}catch(e){s=def}
+function cps(){return s.it.reduce(function(a,b){return a+b.p*b.k},0)}
+function sv(){try{localStorage.setItem('st5',JSON.stringify(s))}catch(e){}}
+function pop(x,y,t){var w=document.getElementById('wr'),r=w.getBoundingClientRect(),el=document.createElement('div');el.className='plus';el.innerText=t;el.style.left=((x?x-r.left:r.width/2)-18)+'px';el.style.top=((y?y-r.top:r.height/2)-20)+'px';w.appendChild(el);setTimeout(function(){el.remove()},600)}
+function buy(id){var x=s.it[id];if(s.c>=x.c){s.c-=x.c;x.k++;x.c=Math.floor(x.c*1.55);if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');sv();rn()}}
+document.getElementById('bt').onclick=function(){if(s.c>=s.tc){s.c-=s.tc;s.tp+=Math.max(1,Math.ceil(s.tl*.6));s.tl++;s.tc=Math.floor(s.tc*1.65);if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');sv();rn()}};
+function rn(){
+document.getElementById('sc').innerText=Math.floor(s.c).toLocaleString('ru-RU');
+document.getElementById('tp').innerText=s.tp.toLocaleString('ru-RU');
+document.getElementById('cps').innerText=cps().toLocaleString('ru-RU');
+document.getElementById('tl').innerText=s.tl;
+document.getElementById('tn').innerText=Math.max(1,Math.ceil(s.tl*.6));
+var b=document.getElementById('bt');b.innerText=s.tc.toLocaleString('ru-RU')+' ⭐';b.disabled=s.c<s.tc;
+var q=s.e/s.me,tb=document.getElementById('tb');
+tb.style.opacity=.25+.75*q;tb.style.filter='grayscale('+Math.round((1-q)*100)+'%)';
+document.getElementById('et').innerText=Math.ceil(s.e);document.getElementById('eb').style.width=(q*100)+'%';
+var l=document.getElementById('sl');l.innerHTML='';
+s.it.forEach(function(x){var d=document.createElement('div');d.className='item';d.innerHTML='<div><b>'+x.n+'</b> (ур. '+x.k+')<br><small style="color:#94a3b8">+'+x.p.toLocaleString('ru-RU')+'/сек</small></div><button class="buy" type="button" '+(s.c<x.c?'disabled':'')+' onclick="buy('+x.id+')">'+x.c.toLocaleString('ru-RU')+' ⭐</button>';l.appendChild(d)});
+}
+var lt=0,tb=document.getElementById('tb');
+function tap(e){if(e&&e.cancelable)e.preventDefault();var n=Date.now();if(n-lt<100)return;lt=n;tb.classList.add('p');setTimeout(function(){tb.classList.remove('p')},70);if(s.e>=.5){s.c+=s.tp;s.e=Math.max(0,s.e-.5);var cx=e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX,cy=e.touches&&e.touches[0]?e.touches[0].clientY:e.clientY;pop(cx,cy,'+'+s.tp);if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('medium');sv();rn()}else if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('error')}
+tb.addEventListener('touchstart',tap,{passive:false});tb.addEventListener('mousedown',tap);
+document.getElementById('rb').onclick=function(){var btn=this;if(!tg||!tg.openInvoice){alert('Откройте игру внутри Telegram');return}btn.disabled=true;btn.innerText='Счёт...';fetch('/invoice',{method:'POST'}).then(function(r){return r.json()}).then(function(d){btn.disabled=false;btn.innerText='⚡ Восстановить звезду (5 ⭐)';if(d.invoice_link)tg.openInvoice(d.invoice_link,function(st){if(st==='paid'){s.e=s.me;if(tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');sv();rn()}});else alert(d.error||'Ошибка')}).catch(function(e){btn.disabled=false;btn.innerText='⚡ Восстановить звезду (5 ⭐)';alert(e)})};
+setInterval(function(){var c=cps(),ch=false;if(c>0){s.c+=c/10;ch=true}if(s.e<s.me){s.e=Math.min(s.me,s.e+.02);ch=true}if(ch){sv();rn()}},100);
+rn();
+</script>
 </body>
 </html>
