@@ -183,9 +183,6 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('dRefill').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
   document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
   document.getElementById('dChest').onclick=function(){pay('chest',function(){s.c+=chestReward();sv();rn()})};
-  document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
-  document.getElementById('dVip').onclick=function(){pay('vip',function(){s.vip=true;sv();rn()})};
-  document.getElementById('dDrone').onclick=function(){pay('drone',function(){s.drone=true;sv();rn()})};
   document.getElementById('inv').onclick=function(){
     var u='https://t.me;
     var sh='https://t.me;
