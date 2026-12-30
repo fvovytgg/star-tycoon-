@@ -142,3 +142,10 @@ document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Ma
 document.getElementById('dVip').onclick=function(){if(!s.vip)pay('vip',function(){s.vip=true;sv();rn()})};
 document.getElementById('dDrone').onclick=function(){if(!s.drone)pay('drone',function(){s.drone=true;sv();rn()})};
 document.getElementById('inv').onclick=function(){var dom='t'+'.me';var u='https://'+dom+'/StarTycoonTapBot?start='+uid;var txt=encodeURIComponent('Залетай в Star Tycoon! Тапай звезду и строй империю 🚀');if(tg&&tg.openTelegramLink)tg.openTelegramLink('https://'+dom+'/share/url?url='+encodeURIComponent(u)+'&text='+txt)};
+function syncTop(){fetch('/api/top',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:uid,name:uname,score:Math.floor(s.c)})}).then(function(r){return r.json()}).then(function(d){var box=document.getElementById('topList');box.innerHTML='';if(!d.top||!d.top.length){box.innerText='Пока пусто — стань первым!';return}d.top.forEach(function(u,i){var r=document.createElement('div');r.className='top-row';var s1=document.createElement('span');s1.innerText=(i+1)+'. '+u.name;var s2=document.createElement('b');s2.innerText=u.score.toLocaleString('ru-RU')+' ⭐';r.appendChild(s1);r.appendChild(s2);box.appendChild(r)})}).catch(function(){})}
+syncTop();setInterval(syncTop,15000);
+setInterval(function(){if(s.drone){s.c+=Math.floor(s.tp*mult())*2;sv();rn()}},1000);
+setInterval(function(){var c=cps(),ch=false;if(c>0){s.c+=(c*mult())/10;ch=true}if(s.e<s.me){s.e=Math.min(s.me,s.e+regen());ch=true}if(ch){sv();rn()}},100);
+rn();
+});
+</script></body></html>
