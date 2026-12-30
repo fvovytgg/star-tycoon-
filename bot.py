@@ -1,61 +1,81 @@
-import asyncio
-import os
+import asyncio, os, sqlite3
 from aiohttp import web
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, LabeledPrice
 
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-WEBAPP_URL = os.getenv("WEBAPP_URL")
-
-bot = Bot(token=BOT_TOKEN)
+bot = Bot(token=os.getenv("BOT_TOKEN"))
 dp = Dispatcher()
+db = sqlite3.connect("refs.db")
+db.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, ref INTEGER, name TEXT, score INTEGER DEFAULT 0)")
+try:
+    db.execute("ALTER TABLE users ADD COLUMN name TEXT")
+    db.execute("ALTER TABLE users ADD COLUMN score INTEGER DEFAULT 0")
+except Exception:
+    pass
+db.commit()
 
 @dp.message(CommandStart())
-async def start(message: types.Message):
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🚀 Играть в Star Tycoon", web_app=WebAppInfo(url=WEBAPP_URL))]
-    ])
-    await message.answer(
-        "Добро пожаловать в **Star Tycoon**!\n\n"
-        "Тапай по звезде, прокачивай силу клика и строй космическую империю.",
-        reply_markup=kb,
-        parse_mode="Markdown"
-    )
+async def start(m: types.Message):
+    uid = m.from_user.id
+    name = (m.from_user.first_name or "Магнат")[:20]
+    args = m.text.split()
+    ref = int(args[1]) if len(args) > 1 and args[1].isdigit() and int(args[1]) != uid else None
+    if not db.execute("SELECT 1 FROM users WHERE id=?", (uid,)).fetchone():
+        db.execute("INSERT INTO users (id, ref, name, score) VALUES (?,?,?,0)", (uid, ref, name))
+        db.commit()
+    cnt = db.execute("SELECT COUNT(*) FROM users WHERE ref=?", (uid,)).fetchone()[0]
+    url = f"{os.getenv('WEBAPP_URL')}?refs={cnt}"
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🚀 Играть в Star Tycoon", web_app=WebAppInfo(url=url))]])
+    await m.answer(f"Добро пожаловать в **Star Tycoon**!\n👥 Друзей: **{cnt}** (+{cnt*5}% к доходу)", reply_markup=kb, parse_mode="Markdown")
 
 @dp.pre_checkout_query()
-async def pre_checkout(query: types.PreCheckoutQuery):
-    await query.answer(ok=True)
+async def pre(q: types.PreCheckoutQuery):
+    await q.answer(ok=True)
 
 @dp.message(F.successful_payment)
-async def success_payment(message: types.Message):
-    await message.answer("⚡ Звезда полностью заряжена! Возвращайся в игру.")
+async def paid(m: types.Message):
+    await m.answer("⚡ Покупка успешно зачислена!")
 
-async def index(request):
+async def index(r):
     return web.FileResponse("index.html")
 
-async def create_invoice(request):
+async def invoice(r):
+    t = r.query.get("type", "refill")
+    cfg = {
+        "refill": ("Заряд звезды 100%", "Мгновенно восполняет яркость звезды", 5),
+        "vip": ("VIP +20% навсегда", "Добавляет +20% к клику, пассиву и офлайн-доходу", 15),
+        "offline": ("x2 Офлайн-доход", "Удваивает накопленные за время отсутствия очки", 3)
+    }
+    title, desc, price = cfg.get(t, cfg["refill"])
     try:
-        link = await bot.create_invoice_link(
-            title="Восстановление звезды",
-            description="Мгновенно заряжает звезду на 100%",
-            payload="restore_star",
-            currency="XTR",
-            prices=[LabeledPrice(label="Заряд 100%", amount=5)]
-        )
+        link = await bot.create_invoice_link(title=title, description=desc, payload=t, currency="XTR", prices=[LabeledPrice(label=title, amount=price)])
         return web.json_response({"invoice_link": link})
     except Exception as e:
         return web.json_response({"error": str(e)}, status=500)
 
+async def sync_score(r):
+    try:
+        data = await r.json()
+        uid = int(data.get("id", 0))
+        name = str(data.get("name", "Магнат"))[:20]
+        score = int(data.get("score", 0))
+        if uid:
+            db.execute("INSERT INTO users (id, name, score) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, score=MAX(users.score, excluded.score)", (uid, name, score))
+            db.commit()
+        rows = db.execute("SELECT name, score FROM users WHERE score > 0 ORDER BY score DESC LIMIT 10").fetchall()
+        return web.json_response({"top": [{"name": x[0] or "Магнат", "score": x[1]} for x in rows]})
+    except Exception:
+        return web.json_response({"top": []})
+
 async def main():
     app = web.Application()
     app.router.add_get("/", index)
-    app.router.add_post("/invoice", create_invoice)
+    app.router.add_post("/invoice", invoice)
+    app.router.add_post("/api/top", sync_score)
     runner = web.AppRunner(app)
     await runner.setup()
-    port = int(os.getenv("PORT", 8080))
-    site = web.TCPSite(runner, "0.0.0.0", port)
-    await site.start()
+    await web.TCPSite(runner, "0.0.0.0", int(os.getenv("PORT", 8080))).start()
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
