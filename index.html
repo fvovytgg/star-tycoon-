@@ -176,6 +176,7 @@ window.addEventListener('DOMContentLoaded',function(){
     function notify(msg){try{if(tg&&tg.showAlert)tg.showAlert(msg);}catch(e){}}
   var isAdmin=ADMIN_IDS.indexOf(uid)!==-1;
   var isTester=!isAdmin&&TESTER_IDS.indexOf(uid)!==-1;
+  var isMod=!isAdmin&&!isTester&&MOD_IDS.indexOf(uid)!==-1;
   function fmt(n,dec){
     if(typeof dec==='undefined')dec=2;
     return Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:dec,maximumFractionDigits:dec});
@@ -194,9 +195,9 @@ window.addEventListener('DOMContentLoaded',function(){
     {id:3,n:'🌌 Галактический реактор',p:650,c:18000},
     {id:4,n:'🪐 Сфера Дайсона',p:4500,c:150000}
   ];
-    var def={c:0,tot:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,pb:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{},sbx:false};
+  var isSandboxMode = isTester || isMod || (localStorage.getItem('st9_in_sbx') === '1');
   var isSandboxMode = isTester || (!isTester && localStorage.getItem('st9_in_sbx') === '1');
-     var isResetting = false;
+  var isResetting = false;
   var s;
   function loadState(){
     var key = isSandboxMode ? 'st9_sandbox' : 'st9';
@@ -216,6 +217,9 @@ window.addEventListener('DOMContentLoaded',function(){
   if(isTester){
     document.getElementById('tabTst').style.display='block';
   }
+    if(isMod){
+    document.getElementById('tabMod').style.display='block';
+    }
   function updateRankUI(){
     var cur=ranks[0],next=null;
     for(var i=0;i<ranks.length;i++){
@@ -401,7 +405,7 @@ window.addEventListener('DOMContentLoaded',function(){
     {id:'q3',t:'Командный игрок',d:'Пригласи 1 друга',r:5000,chk:function(){return refs>=1}},
     {id:'q4',t:'Лидер мнений',d:'Пригласи 5 друзей',r:30000,chk:function(){return refs>=5}},
     {id:'q5',t:'Владелец бизнеса',d:'Купи любой бизнес',r:2000,chk:function(){return s.b.some(function(x){return x>0})}},
-    {id:'q_tg',t:'Космическое сообщество',d:'Подпишись на наш Telegram-канал',r:5000,url:'https://t.me/StarTycoonNews'}}
+        {id:'q_tg',t:'Космическое сообщество',d:'Подпишись на наш Telegram-канал',r:5000,url:'https://'+'t.me/StarTycoonNews',chk:function(){return !!s.tgVisited}}
   ];
   function renderQst(){
     var box=document.getElementById('paneQst');box.innerHTML='';
