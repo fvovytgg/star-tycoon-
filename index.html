@@ -184,11 +184,11 @@ window.addEventListener('DOMContentLoaded',function(){
   ];
     var def={c:0,tot:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,pb:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{},sbx:false};
   var isSandboxMode = isTester || (!isTester && localStorage.getItem('st9_in_sbx') === '1');
+     var isResetting = false;
   var s;
   function loadState(){
     var key = isSandboxMode ? 'st9_sandbox' : 'st9';
     var raw = localStorage.getItem(key);
-    if(!raw && isSandboxMode) raw = localStorage.getItem('st9');
     try{ s = Object.assign({}, def, JSON.parse(raw)); }catch(e){ s = Object.assign({}, def); }
     if(!s.b || s.b.length < 5) s.b = '0,0,0,0,0'.split(',').map(Number);
     if(!s.q) s.q = {};
@@ -236,7 +236,8 @@ window.addEventListener('DOMContentLoaded',function(){
   function drate(){if(Date.now()<(s.inf||0))return 0;return Math.max(0.1,(0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1))}
   function regen(){return 0.02+(s.rl-1)*0.015}
   function chestReward(){return Math.max(300,cps()*mult()*1200)}
-    function sv(){
+      function sv(){
+    if(isResetting) return;
     s.lt = Date.now();
     var key = s.sbx ? 'st9_sandbox' : 'st9';
     try{ localStorage.setItem(key, JSON.stringify(s)); }catch(e){}
@@ -247,8 +248,12 @@ window.addEventListener('DOMContentLoaded',function(){
     sv();
     isSandboxMode = true;
     localStorage.setItem('st9_in_sbx', '1');
+    if(!localStorage.getItem('st9_sandbox') && localStorage.getItem('st9')){
+      localStorage.setItem('st9_sandbox', localStorage.getItem('st9'));
+    }
     loadState();
   }
+
   function exitSandbox(){
     if(isTester) return;
     localStorage.removeItem('st9_sandbox');
@@ -258,14 +263,31 @@ window.addEventListener('DOMContentLoaded',function(){
     rn();
     syncTop();
   }
-  var offSec=Math.min(10800,Math.floor((Date.now()-(s.lt||Date.now()))/1000)),offEarn=offSec*cps()*mult();
-  if(offSec>60&&offEarn>0){
-    document.getElementById('offBox').style.display='block';
-    document.getElementById('offVal').innerText=fmt(offEarn,2);
-    document.getElementById('offTake').onclick=function(){addCoins(offEarn);document.getElementById('offBox').style.display='none';sv();rn()};
-    document.getElementById('offD2').onclick=function(){pay('offline',function(){addCoins(offEarn*2);document.getElementById('offBox').style.display='none';sv();rn()})};
-  }
 
+  function checkOffline(){
+    var now = Date.now();
+    var last = s.lt || now;
+    var offSec = Math.min(10800, Math.floor((now - last) / 1000));
+    if(offSec > 15){
+      var earn = offSec * cps() * mult();
+      s.lt = now;
+      sv();
+      if(earn > 0){
+        showOfflineModal(earn);
+      }
+    }
+  }
+  checkOffline();
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){
+      sv();
+    }else{
+      checkOffline();
+      rn();
+    }
+  });
+  window.addEventListener('pagehide', sv);
   var nowD=new Date();
   var today=nowD.toDateString();
   var yesterday=new Date(nowD.getTime()-86400000).toDateString();
@@ -460,18 +482,29 @@ window.addEventListener('DOMContentLoaded',function(){
         notify('Включена песочница. Честный счёт сохранён отдельно.');
       }
     };
-    document.getElementById('admReset').onclick=function(){
+        document.getElementById('admReset').onclick=function(){
+      isResetting = true;
       localStorage.removeItem('st9');
       localStorage.removeItem('st9_sandbox');
       localStorage.removeItem('st9_in_sbx');
-      location.reload();
+      s = Object.assign({}, def);
+      s.b = '0,0,0,0,0'.split(',').map(Number);
+      location.href = location.pathname + '?reset=' + Date.now();
     };
   }
   
   if(isTester){
     document.getElementById('tstEnergy').onclick=function(){s.sbx=true;s.e=s.me;sv();rn();pop(window.innerWidth/2,150,'⚡ 100% энергии',false)};
     document.getElementById('tstTurbo').onclick=function(){s.sbx=true;s.turbo=Date.now()+60000;sv();rn();pop(window.innerWidth/2,150,'🚀 Турбо 1 мин',false)};
-    document.getElementById('tstComet').onclick=function(){spawnComet()};
+        document.getElementById('tstReset').onclick=function(){
+      isResetting = true;
+      localStorage.removeItem('st9_sandbox');
+      s = Object.assign({}, def);
+      s.b = '0,0,0,0,0'.split(',').map(Number);
+      s.sbx = true;
+      localStorage.setItem('st9_sandbox', JSON.stringify(s));
+      location.href = location.pathname + '?reset=' + Date.now();
+    };
     document.getElementById('tstDay').onclick=function(){s.ld='';sv();rn();pop(window.innerWidth/2,150,'🎁 День сброшен',false)};
     document.getElementById('tstCoins').onclick=function(){s.sbx=true;addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)};
     document.getElementById('tstReset').onclick=function(){localStorage.removeItem('st9_sandbox');location.reload()};
