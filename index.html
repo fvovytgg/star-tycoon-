@@ -190,7 +190,7 @@ window.addEventListener('DOMContentLoaded',function(){
     var raw = localStorage.getItem(key);
     if(!raw && isSandboxMode) raw = localStorage.getItem('st9');
     try{ s = Object.assign({}, def, JSON.parse(raw)); }catch(e){ s = Object.assign({}, def); }
-    if(!s.b || s.b.length < 5) s.b =;
+    if(!s.b || s.b.length < 5) s.b = '0,0,0,0,0'.split(',').map(Number);
     if(!s.q) s.q = {};
     if(!s.tot) s.tot = s.c;
     if(!s.pb || s.pb < s.pr * 25) s.pb = s.pr * 25;
