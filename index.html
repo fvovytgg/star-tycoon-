@@ -265,34 +265,58 @@ window.addEventListener('DOMContentLoaded',function(){
   }
 
     var pendingOffline = 0;
-  function showOfflineModal(earn){
-    if(earn<=0)return;
-    var ob=document.getElementById('offBox');
-    var ov=document.getElementById('offVal');
-    var ot=document.getElementById('offTake');
-    var od=document.getElementById('offD2');
-    if(!ob)return;
-    ob.style.display='block';
-    if(ov)ov.innerText=fmt(earn,2);
-    if(ot)ot.onclick=function(){addCoins(earn);pendingOffline=0;ob.style.display='none';sv();rn()};
-    if(od)od.onclick=function(){pay('offline',function(){addCoins(earn*2);pendingOffline=0;ob.style.display='none';sv();rn()})};
+  fu  function showOfflineModal(earn){
+    if(!earn || earn <= 0) return;
+    var ob = document.getElementById('offBox');
+    var ov = document.getElementById('offVal');
+    var ot = document.getElementById('offTake');
+    var od = document.getElementById('offD2');
+    if(!ob) return;
+    ob.style.display = 'block';
+    if(ov) ov.innerText = fmt(earn, 2);
+    if(ot) ot.onclick = function(){
+      addCoins(s.off || earn);
+      s.off = 0;
+      ob.style.display = 'none';
+      sv();
+      rn();
+    };
+    if(od) od.onclick = function(){
+      pay('offline', function(){
+        addCoins((s.off || earn) * 2);
+        s.off = 0;
+        ob.style.display = 'none';
+        sv();
+        rn();
+      });
+    };
   }
 
   function checkOffline(){
-    var now = Date.now();
-    var last = s.lt || now;
-    var offSec = Math.min(10800, Math.floor((now - last) / 1000));
-    if(offSec > 15){
-      var earn = offSec * cps() * mult();
-      if(earn > 0){
-        pendingOffline += earn;
-        showOfflineModal(pendingOffline);
+    try{
+      if(!Array.isArray(s.b) || s.b.length < 5){
+        s.b = '0,0,0,0,0'.split(',').map(Number);
       }
-      s.lt = now;
-      sv();
+      var now = Date.now();
+      var last = Number(s.lt) || now;
+      var offSec = Math.min(10800, Math.floor((now - last) / 1000));
+      if(offSec > 10){
+        var curCps = s.b.reduce(function(a, b, i){ return a + (Number(b) || 0) * base[i].p; }, 0);
+        var earn = offSec * curCps * mult();
+        if(earn > 0){
+          s.off = (Number(s.off) || 0) + earn;
+        }
+        s.lt = now;
+        sv();
+      }
+      if((Number(s.off) || 0) > 0){
+        showOfflineModal(s.off);
+      }
+    }catch(err){
+      console.warn('Offline check skip:', err);
     }
   }
-  checkOffline();
+  setTimeout(checkOffline, 150);
 
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){
