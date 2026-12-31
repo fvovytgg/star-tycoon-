@@ -502,12 +502,12 @@ window.addEventListener('DOMContentLoaded',function(){
     rn();
   });
 
-  function pay(type,cb){
-        if(isAdmin||isTester||isMod||s.sbx){
+    function pay(type,cb){
+    if(s.sbx){
       cb();
       notify('✅ Тестовый режим: выдано бесплатно!');
       return;
-        }
+    }
     if(!tg||!tg.openInvoice){notify('Откройте игру внутри Telegram');return}
     fetch('/invoice?type='+type,{
       method:'POST',
