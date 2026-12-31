@@ -90,8 +90,6 @@ async def crypto_invoice(r):
         "currency_type": "crypto",
         "asset": "TON",
         "amount": amount,
-
-        "accepted_assets": "USDT,TON,NOT,BTC",
         "description": title,
         "payload": t,
         "expires_in": 900
