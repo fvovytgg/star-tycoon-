@@ -69,26 +69,25 @@ async def sync_score(r):
         return web.json_response({"total": 1, "top": []})
 
     CRYPTO_TOKEN = os.getenv("CRYPTO_PAY_TOKEN")
-CRYPTO_API = "https://crypt.bot"
+ CRYPTO_API = "https://crypt.bot"
 CRYPTO_HEADERS = {"Crypto-Pay-API-Token": CRYPTO_TOKEN, "Content-Type": "application/json"}
-
 CRYPTO_PRICES = {
-    "refill": ("Заряд звезды 100%", "0.15"),
-    "offline": ("x2 Офлайн-доход", "0.10"),
-    "turbo": ("Турбо x2 (15 мин)", "0.25"),
-    "chest": ("Квантовый сундук (20 мин)", "0.25"),
-    "inf": ("Вечный реактор (30 мин)", "0.35"),
-    "vip": ("VIP +20% навсегда", "0.50"),
-    "drone": ("Авто-дрон навсегда", "0.75")
+    "refill": ("Заряд звезды 100%", "0.03"),
+    "offline": ("x2 Офлайн-доход", "0.02"),
+    "turbo": ("Турбо x2 (15 мин)", "0.05"),
+    "chest": ("Квантовый сундук (20 мин)", "0.05"),
+    "inf": ("Вечный реактор (30 мин)", "0.07"),
+    "vip": ("VIP +20% навсегда", "0.10"),
+    "drone": ("Авто-дрон навсегда", "0.15")
 }
-
 async def crypto_invoice(r):
     t = r.query.get("type", "refill")
     title, amount = CRYPTO_PRICES.get(t, CRYPTO_PRICES["refill"])
     payload = {
-        "currency_type": "fiat",
-        "fiat": "USD",
+        "currency_type": "crypto",
+        "asset": "TON",
         "amount": amount,
+
         "accepted_assets": "USDT,TON,NOT,BTC",
         "description": title,
         "payload": t,
