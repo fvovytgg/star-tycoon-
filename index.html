@@ -215,7 +215,8 @@ window.addEventListener('DOMContentLoaded',function(){
     var tBtn = document.getElementById('tabAdm');
     tBtn.style.display = 'block';
     tBtn.innerText = isAdmin ? '⚙️ Админ' : (isTester ? '🧪 Тест' : '🛡️ Модер');
-    document.getElementById('admTitle').innerText = isAdmin ? '🛠️ Панель разработчика' : (isTester ? '🧪 Панель тестера' : '🛡️ Панель модератора');
+    var tTitle = document.getElementById('admTitle');
+    if(tTitle) tTitle.innerText = isAdmin ? '🛠️ Панель разработчика' : (isTester ? '🧪 Панель тестера' : '🛡️ Панель модератора');
     document.getElementById('admUid').innerText = uid;
   }
   function updateRankUI(){
