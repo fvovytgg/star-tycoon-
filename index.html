@@ -264,8 +264,7 @@ window.addEventListener('DOMContentLoaded',function(){
     syncTop();
   }
 
-    var pendingOffline = 0;
-  fu  function showOfflineModal(earn){
+    function showOfflineModal(earn){
     if(!earn || earn <= 0) return;
     var ob = document.getElementById('offBox');
     var ov = document.getElementById('offVal');
