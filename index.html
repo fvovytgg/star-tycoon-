@@ -516,11 +516,11 @@ window.addEventListener('DOMContentLoaded',function(){
     }).catch(function(){notify('Ошибка соединения с сервером')});
   }
 
-          function setTab(t,p){
-    ['tabBiz','tabUpg','tabQst','tabTop','tabDon','tabAdm','tabTst','tabMod'].forEach(function(id){
+                function setTab(t,p){
+    ['tabBiz','tabUpg','tabQst','tabTop','tabDon','tabAdm'].forEach(function(id){
       var el=document.getElementById(id);if(el)el.classList.remove('act');
     });
-    ['paneBiz','paneUpg','paneQst','paneTop','paneDon','paneAdm','paneTst','paneMod'].forEach(function(id){
+    ['paneBiz','paneUpg','paneQst','paneTop','paneDon','paneAdm'].forEach(function(id){
       var el=document.getElementById(id);if(el)el.style.display='none';
     });
     document.getElementById(t).classList.add('act');
@@ -531,9 +531,7 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('tabQst').onclick=function(){setTab('tabQst','paneQst');renderQst()};
   document.getElementById('tabTop').onclick=function(){setTab('tabTop','paneTop');syncTop()};
   document.getElementById('tabDon').onclick=function(){setTab('tabDon','paneDon')};
-  document.getElementById('tabAdm').onclick=function(){if(isAdmin)setTab('tabAdm','paneAdm')};
-  document.getElementById('tabTst').onclick=function(){if(isTester)setTab('tabTst','paneTst')};
-  document.getElementById('tabMod').onclick=function(){if(isMod)setTab('tabMod','paneMod')};
+  document.getElementById('tabAdm').onclick=function(){if(isStaff)setTab('tabAdm','paneAdm')};
   document.getElementById('refTop').onclick=syncTop;
 
   function hardReset(sbxFlag){
@@ -551,13 +549,15 @@ window.addEventListener('DOMContentLoaded',function(){
     location.href = location.pathname + '?reset=' + Date.now();
   }
 
-  if(isAdmin){
-    document.getElementById('admAdd5k').onclick=function(){enterSandbox();addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)};
-    document.getElementById('admAdd1m').onclick=function(){enterSandbox();addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)};
-    document.getElementById('admBoost').onclick=function(){enterSandbox();s.e=s.me;s.vip=true;s.drone=true;s.turbo=Date.now()+900000;sv();rn();pop(window.innerWidth/2,150,'⚡ Все бусты (ТЕСТ)',false)};
-    document.getElementById('admPr').onclick=function(){enterSandbox();s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)};
-    document.getElementById('admComet').onclick=function(){spawnComet()};
-    document.getElementById('admSbxToggle').onclick=function(){
+  if(isStaff){
+    var bind=function(id,fn){var el=document.getElementById(id);if(el)el.onclick=fn;};
+    bind('admAdd5k',function(){enterSandbox();addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)});
+    bind('admAdd1m',function(){enterSandbox();addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)});
+    bind('admBoost',function(){enterSandbox();s.e=s.me;s.vip=true;s.drone=true;s.turbo=Date.now()+900000;sv();rn();pop(window.innerWidth/2,150,'⚡ Все бусты (ТЕСТ)',false)});
+    bind('admPr',function(){enterSandbox();s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)});
+    bind('admComet',function(){spawnComet()});
+    bind('admDay',function(){s.ld='';sv();rn();pop(window.innerWidth/2,150,'🎁 День сброшен',false)});
+    bind('admSbxToggle',function(){
       if(s.sbx){
         exitSandbox();
         notify('Вы вышли из теста. Накрученное удалено, вернулся ваш честный счёт!');
@@ -566,27 +566,9 @@ window.addEventListener('DOMContentLoaded',function(){
         rn();
         notify('Включена песочница. Честный счёт сохранён отдельно.');
       }
-    };
-    document.getElementById('admResetBal').onclick=function(){s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')};
-    document.getElementById('admReset').onclick=function(){hardReset(false)};
-  }
-
-  if(isTester){
-    document.getElementById('tstAdd5k').onclick=function(){s.sbx=true;addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)};
-    document.getElementById('tstAdd1m').onclick=function(){s.sbx=true;addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)};
-    document.getElementById('tstBoost').onclick=function(){s.sbx=true;s.e=s.me;s.vip=true;s.drone=true;s.turbo=Date.now()+900000;sv();rn();pop(window.innerWidth/2,150,'⚡ Все бусты (ТЕСТ)',false)};
-    document.getElementById('tstPr').onclick=function(){s.sbx=true;s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)};
-    document.getElementById('tstComet').onclick=function(){spawnComet()};
-    document.getElementById('tstDay').onclick=function(){s.ld='';sv();rn();pop(window.innerWidth/2,150,'🎁 День сброшен',false)};
-    document.getElementById('tstResetBal').onclick=function(){s.sbx=true;s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')};
-    document.getElementById('tstReset').onclick=function(){hardReset(true)};
-  }
-
-  if(isMod){
-    document.getElementById('modEnergy').onclick=function(){s.sbx=true;s.e=s.me;sv();rn();pop(window.innerWidth/2,150,'⚡ 100% энергии',false)};
-    document.getElementById('modComet').onclick=function(){spawnComet()};
-    document.getElementById('modResetBal').onclick=function(){s.sbx=true;s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')};
-    document.getElementById('modReset').onclick=function(){hardReset(true)};
+    });
+    bind('admResetBal',function(){s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')});
+    bind('admReset',function(){hardReset(false)});
   }
   
   document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
