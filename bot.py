@@ -69,7 +69,10 @@ async def sync_score(r):
         return web.json_response({"total": 1, "top": []})
 
     CRYPTO_TOKEN = os.getenv("CRYPTO_PAY_TOKEN")
-  CRYPTO_API = "https://" + "pay.crypt.bot/api"
+   CRYPTO_API = (
+    "https://pay."
+    "crypt.bot/api"
+   )
 CRYPTO_HEADERS = {"Crypto-Pay-API-Token": CRYPTO_TOKEN, "Content-Type": "application/json"}
 CRYPTO_PRICES = {
     "refill": ("Заряд звезды 100%", "0.03"),
