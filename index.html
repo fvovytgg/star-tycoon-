@@ -48,6 +48,12 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 .top-row.me{background:rgba(59,130,246,.25);font-weight:bold}
 .comet{position:fixed;font-size:38px;z-index:999;cursor:pointer;filter:drop-shadow(0 0 12px #facc15);transition:transform 4s linear,left 4s linear,top 4s linear;padding:10px}
 .sbx-badge{background:#d97706;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
+  .sw{position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw-sl{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#475569;border-radius:26px;transition:.25s}
+.sw-sl:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.sw input:checked+.sw-sl{background:#22c55e}
+.sw input:checked+.sw-sl:before{transform:translateX(22px)}
 </style>
 </head>
 <body>
@@ -128,7 +134,12 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
   <div class="item"><div><b>⚡ Энергия и бусты</b><br><small style="color:#94a3b8">100% заряд + VIP + Дрон + Турбо</small></div><button class="buy p" id="admBoost" type="button">Активировать</button></div>
   <div class="item"><div><b>👑 +1 Мастерство</b><br><small style="color:#94a3b8">Добавить уровень перерождения</small></div><button class="buy w" id="admPr" type="button">+1 Ур.</button></div>
   <div class="item"><div><b>☄️ Запустить комету</b><br><small style="color:#94a3b8">Мгновенный спавн бонусной кометы</small></div><button class="buy o" id="admComet" type="button">Спавн</button></div>
-  <div class="item"><div><b>🛡️ Песочница (скрыть из топа)</b><br><small style="color:#94a3b8">Не отправлять счёт в общий рейтинг</small></div><button class="buy p" id="admSbxToggle" type="button">Переключить</button></div>
+  <div class="item"><div><b>🎁 Сбросить таймер дня</b><br><small style="color:#94a3b8">Повторная проверка ежедневного бонуса</small></div><button class="buy p" id="admDay" type="button">Сброс дня</button></div>
+  <div class="item" id="admSbxRow">
+    <div><b>🛡️ Режим тестирования (Песочница)</b><br><small style="color:#94a3b8">Вкл: кнопки активны, вне топа</small></div>
+    <label class="sw"><input type="checkbox" id="admSbxToggle"><span class="sw-sl"></span></label>
+  </div>
+  
   <div class="item"><div><b>💸 Сброс балика</b><br><small style="color:#94a3b8">Обнулить только текущие звёзды (0 ⭐)</small></div><button class="buy o" id="admResetBal" type="button">0 ⭐</button></div>
   <div class="item"><div><b>🗑️ Полный сброс</b><br><small style="color:#94a3b8">Очистить весь прогресс с нуля</small></div><button class="buy r" id="admReset" type="button">Сбросить</button></div>
 </div>
@@ -237,8 +248,13 @@ window.addEventListener('DOMContentLoaded',function(){
       if(rnEl)rnEl.innerText='Макс. мастерство';
       if(rbEl)rbEl.style.width='100%';
     }
-    var sbxEl=document.getElementById('admSbxState');
-    if(sbxEl)sbxEl.innerText=s.sbx?'Песочница (скрыт из топа)':'Обычный';
+        var sbxEl=document.getElementById('admSbxState');
+    if(sbxEl){
+      sbxEl.innerText=s.sbx?'🟢 Активен (Тест)':'🔴 Не активен (Обычный)';
+      sbxEl.style.color=s.sbx?'#34d399':'#f87171';
+    }
+    var sbxChk=document.getElementById('admSbxToggle');
+    if(sbxChk)sbxChk.checked=!!s.sbx;
   }
 
   var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
@@ -549,26 +565,37 @@ window.addEventListener('DOMContentLoaded',function(){
     location.href = location.pathname + '?reset=' + Date.now();
   }
 
-  if(isStaff){
-    var bind=function(id,fn){var el=document.getElementById(id);if(el)el.onclick=fn;};
-    bind('admAdd5k',function(){enterSandbox();addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)});
-    bind('admAdd1m',function(){enterSandbox();addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)});
-    bind('admBoost',function(){enterSandbox();s.e=s.me;s.vip=true;s.drone=true;s.turbo=Date.now()+900000;sv();rn();pop(window.innerWidth/2,150,'⚡ Все бусты (ТЕСТ)',false)});
-    bind('admPr',function(){enterSandbox();s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)});
-    bind('admComet',function(){spawnComet()});
-    bind('admDay',function(){s.ld='';sv();rn();pop(window.innerWidth/2,150,'🎁 День сброшен',false)});
-    bind('admSbxToggle',function(){
-      if(s.sbx){
-        exitSandbox();
-        notify('Вы вышли из теста. Накрученное удалено, вернулся ваш честный счёт!');
-      }else{
-        enterSandbox();
-        rn();
-        notify('Включена песочница. Честный счёт сохранён отдельно.');
+    if(isStaff){
+    var needTest=function(){
+      if(!s.sbx){
+        notify('⚠️ У вас выключено тестирование! Сначала включите ползунок «Режим тестирования».');
+        return false;
       }
-    });
-    bind('admResetBal',function(){s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')});
-    bind('admReset',function(){hardReset(false)});
+      return true;
+    };
+    var bind=function(id,fn){var el=document.getElementById(id);if(el)el.onclick=fn;};
+    bind('admAdd5k',function(){if(!needTest())return;addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)});
+    bind('admAdd1m',function(){if(!needTest())return;addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)});
+    bind('admBoost',function(){if(!needTest())return;s.e=s.me;s.vip=true;s.drone=true;s.turbo=Date.now()+900000;sv();rn();pop(window.innerWidth/2,150,'⚡ Все бусты (ТЕСТ)',false)});
+    bind('admPr',function(){if(!needTest())return;s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)});
+    bind('admComet',function(){if(!needTest())return;spawnComet()});
+    bind('admDay',function(){if(!needTest())return;s.ld='';sv();rn();pop(window.innerWidth/2,150,'🎁 День сброшен',false)});
+    var sbxToggleEl=document.getElementById('admSbxToggle');
+    if(sbxToggleEl){
+      sbxToggleEl.onchange=function(){
+        if(this.checked){
+          enterSandbox();
+          rn();
+          notify('🟢 Тестирование АКТИВНО. Кнопки теста и бесплатный донат доступны.');
+        }else{
+          exitSandbox();
+          rn();
+          notify('🔴 Тестирование ВЫКЛЮЧЕНО. Вы вернулись на свой честный аккаунт.');
+        }
+      };
+    }
+    bind('admResetBal',function(){if(!needTest())return;s.c=0;sv();rn();notify('💸 Тестовый баланс обнулён (0 ⭐)')});
+    bind('admReset',function(){if(!needTest())return;hardReset(false)});
   }
   
   document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
