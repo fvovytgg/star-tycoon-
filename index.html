@@ -400,8 +400,8 @@ window.addEventListener('DOMContentLoaded',function(){
     {id:'q2',t:'Магнат',d:'Заработай 50 000 очков всего',r:15000,chk:function(){return(s.tot||s.c)>=50000}},
     {id:'q3',t:'Командный игрок',d:'Пригласи 1 друга',r:5000,chk:function(){return refs>=1}},
     {id:'q4',t:'Лидер мнений',d:'Пригласи 5 друзей',r:30000,chk:function(){return refs>=5}},
-    {id:'q5',t:'Владелец бизнеса',d:'Купи любой бизнес',r:2000,chk:function(){return s.b.some(function(x){return x>0})}}
-    {id:'q_tg',t:'Космическое сообщество',d:'Подпишись на наш Telegram-канал',r:5000,url:'https://t.me/StarTycoonNews}}
+    {id:'q5',t:'Владелец бизнеса',d:'Купи любой бизнес',r:2000,chk:function(){return s.b.some(function(x){return x>0})}},
+    {id:'q_tg',t:'Космическое сообщество',d:'Подпишись на наш Telegram-канал',r:5000,url:'https://t.me/StarTycoonNews'}}
   ];
   function renderQst(){
     var box=document.getElementById('paneQst');box.innerHTML='';
@@ -417,7 +417,6 @@ window.addEventListener('DOMContentLoaded',function(){
       }else if(ok){
         btn.innerText='Забрать';btn.style.background='#3b82f6';
         btn.onclick=function(){s.q[q.id]=1;addCoins(q.r);sv();rn();renderQst()};
-      }else{
               }else if(q.url){
         btn.innerText='Подписаться';btn.style.background='#0ea5e9';
         btn.onclick=function(){
