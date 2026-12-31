@@ -25,6 +25,8 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 .ebar{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fde047);transition:width .15s}
 .don{background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;border:none;padding:8px 11px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:12px}
 .don:disabled{opacity:.5;cursor:default}
+.cdon{background:linear-gradient(90deg,#0284c7,#0ea5e9);color:#fff;border:none;padding:8px 9px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:12px}
+.cdon:disabled{opacity:.5;cursor:default}
 .tabs{display:flex;gap:4px;margin:14px 0 10px;border-bottom:1px solid #334155;padding-bottom:8px}
 .tab{flex:1;background:#1e293b;color:#94a3b8;border:none;padding:10px 2px;border-radius:12px;font-weight:bold;font-size:11px;cursor:pointer}
 .tab.act{background:#3b82f6;color:#fff;box-shadow:0 2px 10px rgba(59,130,246,.4)}
@@ -62,10 +64,9 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
   <div class="rank-txt"><span id="usr">Star Tycoon</span><span id="rankNext"></span></div>
   <div class="rbg"><div class="rbar" id="rbar"></div></div>
 </div>
-
 <div id="offBox" class="box" style="display:none;border:1px solid #facc15;text-align:center">
   <div style="font-size:13px">Пока вас не было: <b style="color:#facc15" id="offVal">0,00</b> ⭐</div>
-  <div style="margin-top:8px"><button class="buy" id="offTake" type="button">Забрать</button><button class="don" id="offD2" type="button" style="margin-left:6px">x2 (3⭐)</button></div>
+  <div style="margin-top:8px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap"><button class="buy" id="offTake" type="button">Забрать</button><button class="don" id="offD2" type="button">x2 (3⭐)</button><button class="cdon" id="offC2" type="button">x2 (0.10$)</button></div>
 </div>
 <div class="score" id="sc">0,00</div>
 <div class="income">Доход: <b style="color:#34d399"><span id="tp">1,0</span>/клик</b> | Пассив: <b style="color:#60a5fa"><span id="cps">0,0</span>/с</b> | Бонус: <b style="color:#facc15"><span id="bon">0</span>%</b></div>
@@ -117,14 +118,13 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
   </div>
   <div class="box" id="topList">Загрузка топа...</div>
 </div>
-
 <div class="shop" id="paneDon" style="display:none">
-  <div class="item"><div><b>⚡ Полный заряд звезды</b><br><small style="color:#94a3b8">Мгновенно заряжает на 100%</small></div><button class="don" id="dRefill" type="button">5 ⭐</button></div>
-  <div class="item"><div><b>🚀 Турбо x2 (15 мин)</b><span id="tbTimer" style="color:#facc15"></span><br><small style="color:#94a3b8">Удваивает весь доход на 15 мин</small></div><button class="don" id="dTurbo" type="button">10 ⭐</button></div>
-  <div class="item"><div><b>💎 Квантовый сундук</b><br><small style="color:#94a3b8">+<span id="chVal">300,00</span> ⭐ (20 мин пассива)</small></div><button class="don" id="dChest" type="button">10 ⭐</button></div>
-  <div class="item"><div><b>⚛️ Вечный реактор (30 мин)</b><span id="infTimer" style="color:#34d399"></span><br><small style="color:#94a3b8">Звезда не тратит энергию 30 мин</small></div><button class="don" id="dInf" type="button">15 ⭐</button></div>
-  <div class="item"><div><b>👑 VIP +20% навсегда</b><br><small style="color:#94a3b8">Постоянный бонус (1 раз на акк)</small></div><button class="don" id="dVip" type="button">20 ⭐</button></div>
-  <div class="item"><div><b>🤖 Авто-дрон навсегда</b><br><small style="color:#94a3b8">2 авто-клика/сек без траты %</small></div><button class="don" id="dDrone" type="button">30 ⭐</button></div>
+  <div class="item"><div><b>⚡ Полный заряд звезды</b><br><small style="color:#94a3b8">Мгновенно заряжает на 100%</small></div><div style="display:flex;gap:4px"><button class="don" id="dRefill" type="button">5 ⭐</button><button class="cdon" id="cRefill" type="button">0.15$</button></div></div>
+  <div class="item"><div><b>🚀 Турбо x2 (15 мин)</b><span id="tbTimer" style="color:#facc15"></span><br><small style="color:#94a3b8">Удваивает весь доход на 15 мин</small></div><div style="display:flex;gap:4px"><button class="don" id="dTurbo" type="button">10 ⭐</button><button class="cdon" id="cTurbo" type="button">0.25$</button></div></div>
+  <div class="item"><div><b>💎 Квантовый сундук</b><br><small style="color:#94a3b8">+<span id="chVal">300,00</span> ⭐ (20 мин пассива)</small></div><div style="display:flex;gap:4px"><button class="don" id="dChest" type="button">10 ⭐</button><button class="cdon" id="cChest" type="button">0.25$</button></div></div>
+  <div class="item"><div><b>⚛️ Вечный реактор (30 мин)</b><span id="infTimer" style="color:#34d399"></span><br><small style="color:#94a3b8">Звезда не тратит энергию 30 мин</small></div><div style="display:flex;gap:4px"><button class="don" id="dInf" type="button">15 ⭐</button><button class="cdon" id="cInf" type="button">0.35$</button></div></div>
+  <div class="item"><div><b>👑 VIP +20% навсегда</b><br><small style="color:#94a3b8">Постоянный бонус (1 раз на акк)</small></div><div style="display:flex;gap:4px"><button class="don" id="dVip" type="button">20 ⭐</button><button class="cdon" id="cVip" type="button">0.50$</button></div></div>
+  <div class="item"><div><b>🤖 Авто-дрон навсегда</b><br><small style="color:#94a3b8">2 авто-клика/сек без траты %</small></div><div style="display:flex;gap:4px"><button class="don" id="dDrone" type="button">30 ⭐</button><button class="cdon" id="cDrone" type="button">0.75$</button></div></div>
 </div>
 
 <div class="shop" id="paneAdm" style="display:none">
@@ -319,6 +319,16 @@ window.addEventListener('DOMContentLoaded',function(){
         rn();
       });
     };
+          var oc = document.getElementById('offC2');
+    if(oc) oc.onclick = function(){
+      payCrypto('offline', function(){
+        addCoins((s.off || earn) * 2);
+        s.off = 0;
+        ob.style.display = 'none';
+        sv();
+        rn();
+      });
+    };
   }
 
      function checkOffline(){
@@ -462,8 +472,8 @@ window.addEventListener('DOMContentLoaded',function(){
     document.getElementById('chVal').innerText=fmt(chestReward(),2);
     document.getElementById('tbTimer').innerText=fmtTime(s.turbo||0);
     document.getElementById('infTimer').innerText=fmtTime(s.inf||0);
-    var dv=document.getElementById('dVip');if(s.vip){dv.innerText='Куплено';dv.disabled=true}
-    var dd=document.getElementById('dDrone');if(s.drone){dd.innerText='Активен';dd.disabled=true}
+    var dv=document.getElementById('dVip'),cv=document.getElementById('cVip');if(s.vip){dv.innerText='Куплено';dv.disabled=true;if(cv)cv.style.display='none'}
+    var dd=document.getElementById('dDrone'),cd=document.getElementById('cDrone');if(s.drone){dd.innerText='Активен';dd.disabled=true;if(cd)cd.style.display='none'}
     document.getElementById('tl').innerText=s.tl;document.getElementById('tn').innerText=Math.max(1,Math.floor(s.tl*0.6));
     var b=document.getElementById('bt');b.innerText=fmt(s.tc,0);b.disabled=s.c<s.tc;
     document.getElementById('dl').innerText=s.dl;var bd=document.getElementById('bd');bd.innerText=fmt(s.dc,0);bd.disabled=s.c<s.dc;
@@ -531,7 +541,35 @@ window.addEventListener('DOMContentLoaded',function(){
       else notify('Ошибка оплаты: '+(d.error||''));
     }).catch(function(){notify('Ошибка соединения с сервером')});
   }
-
+  var cryptoPoll=null;
+  function payCrypto(type,cb){
+    if(s.sbx){
+      cb();
+      notify('✅ Тестовый режим (Крипта): выдано бесплатно!');
+      return;
+    }
+    fetch('/crypto-invoice?type='+type,{
+      method:'POST',
+      headers:{'Authorization':'TMA '+(tg&&tg.initData?tg.initData:'')}
+    }).then(function(r){return r.json()}).then(function(d){
+      if(!d.pay_url){notify('Ошибка CryptoBot: '+(d.error||''));return;}
+      if(tg&&tg.openTelegramLink)tg.openTelegramLink(d.pay_url);
+      else window.open(d.pay_url,'_blank');
+      if(cryptoPoll)clearInterval(cryptoPoll);
+      var tries=0;
+      cryptoPoll=setInterval(function(){
+        tries++;
+        if(tries>180){clearInterval(cryptoPoll);cryptoPoll=null;return;}
+        fetch('/crypto-check?id='+d.invoice_id).then(function(r){return r.json()}).then(function(st){
+          if(st.status==='paid'){
+            clearInterval(cryptoPoll);cryptoPoll=null;
+            cb();
+            notify('✅ Крипто-оплата прошла! Бонус начислен.');
+          }
+        }).catch(function(){});
+      },3000);
+    }).catch(function(){notify('Ошибка соединения с сервером')});
+  }
                 function setTab(t,p){
     ['tabBiz','tabUpg','tabQst','tabTop','tabDon','tabAdm'].forEach(function(id){
       var el=document.getElementById(id);if(el)el.classList.remove('act');
@@ -598,13 +636,19 @@ window.addEventListener('DOMContentLoaded',function(){
     bind('admReset',function(){if(!needTest())return;hardReset(false)});
   }
   
-  document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
+    document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
   document.getElementById('dRefill').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
+  document.getElementById('cRefill').onclick=function(){payCrypto('refill',function(){s.e=s.me;sv();rn()})};
   document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
+  document.getElementById('cTurbo').onclick=function(){payCrypto('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
   document.getElementById('dChest').onclick=function(){pay('chest',function(){addCoins(chestReward());sv();rn()})};
+  document.getElementById('cChest').onclick=function(){payCrypto('chest',function(){addCoins(chestReward());sv();rn()})};
   document.getElementById('dInf').onclick=function(){pay('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
+  document.getElementById('cInf').onclick=function(){payCrypto('inf',function(){s.inf=Math.max(Date.now(),s.inf||0)+1800000;sv();rn()})};
   document.getElementById('dVip').onclick=function(){pay('vip',function(){s.vip=true;sv();rn()})};
+  document.getElementById('cVip').onclick=function(){payCrypto('vip',function(){s.vip=true;sv();rn()})};
   document.getElementById('dDrone').onclick=function(){pay('drone',function(){s.drone=true;sv();rn()})};
+  document.getElementById('cDrone').onclick=function(){payCrypto('drone',function(){s.drone=true;sv();rn()})};
 
   document.getElementById('inv').onclick=function(){
     var u='https://'+'t.me/'+botUser+'?start='+uid;
