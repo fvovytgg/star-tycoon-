@@ -81,7 +81,7 @@ CRYPTO_PRICES = {
     "vip": ("VIP +20% навсегда", "0.10"),
     "drone": ("Авто-дрон навсегда", "0.15")
 }
- async def crypto_invoice(r):
+async def crypto_invoice(r):
     t = r.query.get("type", "refill")
     title, amount = CRYPTO_PRICES.get(t, CRYPTO_PRICES["refill"])
     payload = {
