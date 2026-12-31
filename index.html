@@ -161,16 +161,13 @@ window.addEventListener('DOMContentLoaded',function(){
       uname=tg.initDataUnsafe.user.first_name||'Магнат';
     }
   }
-  function notify(msg){if(tg&&tg.showAlert)tg.showAlert(msg);else alert(msg);}
-
+    function notify(msg){try{if(tg&&tg.showAlert)tg.showAlert(msg);}catch(e){}}
   var isAdmin=ADMIN_IDS.indexOf(uid)!==-1;
   var isTester=!isAdmin&&TESTER_IDS.indexOf(uid)!==-1;
-
   function fmt(n,dec){
     if(typeof dec==='undefined')dec=2;
     return Number(n||0).toLocaleString('ru-RU',{minimumFractionDigits:dec,maximumFractionDigits:dec});
   }
-
   var ranks=[
     {pr:0,name:'🌱 Новичок'},
     {pr:1,name:'⚡ Искатель звёзд'},
@@ -178,7 +175,6 @@ window.addEventListener('DOMContentLoaded',function(){
     {pr:8,name:'🌌 Повелитель галактик'},
     {pr:15,name:'👑 Бог Вселенной'}
   ];
-
   var base=[
     {id:0,n:'🌟 Мини-ферма',p:1,c:20},
     {id:1,n:'🛰️ Орбитальный майнер',p:12,c:220},
@@ -186,14 +182,21 @@ window.addEventListener('DOMContentLoaded',function(){
     {id:3,n:'🌌 Галактический реактор',p:650,c:18000},
     {id:4,n:'🪐 Сфера Дайсона',p:4500,c:150000}
   ];
-  var def={c:0,tot:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,pb:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{},sbx:false};
-  var s;try{s=Object.assign({},def,JSON.parse(localStorage.getItem('st9')))}catch(e){s=def}
-  if(!s.b||s.b.length<5)s.b=[0,0,0,0,0];
-  if(!s.q)s.q={};
-  if(!s.tot)s.tot=s.c;
-  if(!s.pb||s.pb<s.pr*25)s.pb=s.pr*25;
-  if(isTester)s.sbx=true;
-
+    var def={c:0,tot:0,tp:1,tl:1,tc:15,dl:1,dc:25,el:1,ec:25,rl:1,rc:30,e:100,me:100,vip:false,drone:false,turbo:0,inf:0,pr:0,pb:0,day:1,ld:'',lt:Date.now(),b:[0,0,0,0,0],q:{},sbx:false};
+  var isSandboxMode = isTester || (!isTester && localStorage.getItem('st9_in_sbx') === '1');
+  var s;
+  function loadState(){
+    var key = isSandboxMode ? 'st9_sandbox' : 'st9';
+    var raw = localStorage.getItem(key);
+    if(!raw && isSandboxMode) raw = localStorage.getItem('st9');
+    try{ s = Object.assign({}, def, JSON.parse(raw)); }catch(e){ s = Object.assign({}, def); }
+    if(!s.b || s.b.length < 5) s.b =;
+    if(!s.q) s.q = {};
+    if(!s.tot) s.tot = s.c;
+    if(!s.pb || s.pb < s.pr * 25) s.pb = s.pr * 25;
+    s.sbx = isSandboxMode;
+  }
+  loadState();
   if(isAdmin){
     document.getElementById('tabAdm').style.display='block';
     document.getElementById('admUid').innerText=uid;
@@ -201,7 +204,6 @@ window.addEventListener('DOMContentLoaded',function(){
   if(isTester){
     document.getElementById('tabTst').style.display='block';
   }
-
   function updateRankUI(){
     var cur=ranks[0],next=null;
     for(var i=0;i<ranks.length;i++){
@@ -234,8 +236,28 @@ window.addEventListener('DOMContentLoaded',function(){
   function drate(){if(Date.now()<(s.inf||0))return 0;return Math.max(0.1,(0.5+(s.tl-1)*0.18)*Math.pow(0.85,s.dl-1))}
   function regen(){return 0.02+(s.rl-1)*0.015}
   function chestReward(){return Math.max(300,cps()*mult()*1200)}
-  function sv(){s.lt=Date.now();try{localStorage.setItem('st9',JSON.stringify(s))}catch(e){}}
+    function sv(){
+    s.lt = Date.now();
+    var key = s.sbx ? 'st9_sandbox' : 'st9';
+    try{ localStorage.setItem(key, JSON.stringify(s)); }catch(e){}
+  }
 
+  function enterSandbox(){
+    if(s.sbx) return;
+    sv();
+    isSandboxMode = true;
+    localStorage.setItem('st9_in_sbx', '1');
+    loadState();
+  }
+  function exitSandbox(){
+    if(isTester) return;
+    localStorage.removeItem('st9_sandbox');
+    localStorage.removeItem('st9_in_sbx');
+    isSandboxMode = false;
+    loadState();
+    rn();
+    syncTop();
+  }
   var offSec=Math.min(10800,Math.floor((Date.now()-(s.lt||Date.now()))/1000)),offEarn=offSec*cps()*mult();
   if(offSec>60&&offEarn>0){
     document.getElementById('offBox').style.display='block';
@@ -422,25 +444,39 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('tabAdm').onclick=function(){if(isAdmin)setTab('tabAdm','paneAdm')};
   document.getElementById('tabTst').onclick=function(){if(isTester)setTab('tabTst','paneTst')};
   document.getElementById('refTop').onclick=syncTop;
-  if(isAdmin){
-    document.getElementById('admAdd10k').onclick=function(){s.sbx=true;addCoins(10000);sv();rn();notify('+10 000 ⭐ (включена песочница)')};
-    document.getElementById('admAdd1m').onclick=function(){s.sbx=true;addCoins(1000000);sv();rn();notify('+1 000 000 ⭐ (включена песочница)')};
-    document.getElementById('admBoost').onclick=function(){s.sbx=true;s.e=s.me;s.vip=true;s.drone=true;sv();rn();notify('VIP, Дрон и энергия выданы')};
-    document.getElementById('admPr').onclick=function(){s.sbx=true;s.pr++;s.pb+=25;sv();rn();notify('Мастерство повышено!')};
-    document.getElementById('admComet').onclick=function(){spawnComet();notify('Комета запущена!')};
-    document.getElementById('admSbxToggle').onclick=function(){s.sbx=!s.sbx;sv();rn();notify(s.sbx?'Песочница ВКЛ (вы скрыты из топа)':'Песочница ВЫКЛ')};
-    document.getElementById('admReset').onclick=function(){localStorage.removeItem('st9');location.reload()};
+    if(isAdmin){
+    document.getElementById('admAdd10k').onclick=function(){enterSandbox();addCoins(10000);sv();rn();pop(window.innerWidth/2,150,'+10 000 ⭐ (ТЕСТ)',false)};
+    document.getElementById('admAdd1m').onclick=function(){enterSandbox();addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)};
+    document.getElementById('admBoost').onclick=function(){enterSandbox();s.e=s.me;s.vip=true;s.drone=true;sv();rn();pop(window.innerWidth/2,150,'VIP и Дрон (ТЕСТ)',false)};
+    document.getElementById('admPr').onclick=function(){enterSandbox();s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)};
+    document.getElementById('admComet').onclick=function(){spawnComet()};
+    document.getElementById('admSbxToggle').onclick=function(){
+      if(s.sbx){
+        exitSandbox();
+        notify('Вы вышли из теста. Накрученное удалено, вернулся ваш честный счёт!');
+      }else{
+        enterSandbox();
+        rn();
+        notify('Включена песочница. Честный счёт сохранён отдельно.');
+      }
+    };
+    document.getElementById('admReset').onclick=function(){
+      localStorage.removeItem('st9');
+      localStorage.removeItem('st9_sandbox');
+      localStorage.removeItem('st9_in_sbx');
+      location.reload();
+    };
   }
-
+  
   if(isTester){
-    document.getElementById('tstEnergy').onclick=function(){s.sbx=true;s.e=s.me;sv();rn();notify('Энергия заряжена на 100%')};
-    document.getElementById('tstTurbo').onclick=function(){s.sbx=true;s.turbo=Date.now()+60000;sv();rn();notify('Тест Турбо x2 на 1 минуту')};
-    document.getElementById('tstComet').onclick=function(){spawnComet();notify('Тестовая комета запущена')};
-    document.getElementById('tstDay').onclick=function(){s.ld='';sv();rn();notify('Ежедневная награда разблокирована')};
-    document.getElementById('tstCoins').onclick=function(){s.sbx=true;addCoins(5000);sv();rn();notify('+5 000 ⭐ добавлено в песочнице')};
-    document.getElementById('tstReset').onclick=function(){localStorage.removeItem('st9');location.reload()};
+    document.getElementById('tstEnergy').onclick=function(){s.sbx=true;s.e=s.me;sv();rn();pop(window.innerWidth/2,150,'⚡ 100% энергии',false)};
+    document.getElementById('tstTurbo').onclick=function(){s.sbx=true;s.turbo=Date.now()+60000;sv();rn();pop(window.innerWidth/2,150,'🚀 Турбо 1 мин',false)};
+    document.getElementById('tstComet').onclick=function(){spawnComet()};
+    document.getElementById('tstDay').onclick=function(){s.ld='';sv();rn();pop(window.innerWidth/2,150,'🎁 День сброшен',false)};
+    document.getElementById('tstCoins').onclick=function(){s.sbx=true;addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)};
+    document.getElementById('tstReset').onclick=function(){localStorage.removeItem('st9_sandbox');location.reload()};
   }
-
+  
   document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
   document.getElementById('dRefill').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
   document.getElementById('dTurbo').onclick=function(){pay('turbo',function(){s.turbo=Math.max(Date.now(),s.turbo||0)+900000;sv();rn()})};
@@ -500,26 +536,43 @@ window.addEventListener('DOMContentLoaded',function(){
   setInterval(function(){var c=cps(),ch=false;if(c>0){addCoins(c*mult()/10);ch=true}if(s.e<s.me){s.e=Math.min(s.me,s.e+regen());ch=true}if(ch)rn()},100);
   setInterval(sv,5000);
 
+    var activeComets=0;
   function spawnComet(){
+    if(activeComets>=3)return;
+    activeComets++;
     var c=document.createElement('div');c.className='comet';c.innerText='☄️';
     var fromLeft=Math.random()>0.5;
     c.style.left=(fromLeft?-50:window.innerWidth+20)+'px';
     c.style.top=(80+Math.random()*250)+'px';
     document.body.appendChild(c);
-    setTimeout(function(){c.style.left=(fromLeft?window.innerWidth+50:-60)+'px';c.style.top=(120+Math.random()*280)+'px'},50);
+    setTimeout(function(){
+      if(c.parentNode){
+        c.style.left=(fromLeft?window.innerWidth+50:-60)+'px';
+        c.style.top=(120+Math.random()*280)+'px';
+      }
+    },50);
     var hit=false;
     var catchComet=function(e){
       if(e.cancelable)e.preventDefault();
       if(hit)return;hit=true;
+      c.style.pointerEvents='none';
+      activeComets=Math.max(0,activeComets-1);
       var prize=Math.max(500,(cps()*20+s.tp*15)*mult());
       addCoins(prize);pop(window.innerWidth/2,200,'☄️ +'+fmt(prize,2)+' ⭐',true);
-      if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
-      c.remove();sv();rn();
+      if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred('success')}catch(err){}}
+      if(c.parentNode)c.remove();
+      sv();rn();
     };
     c.addEventListener('touchstart',catchComet,{passive:false});
     c.onclick=catchComet;
-    setTimeout(function(){if(!hit)c.remove()},4100);
+    setTimeout(function(){
+      if(!hit){
+        activeComets=Math.max(0,activeComets-1);
+        if(c.parentNode)c.remove();
+      }
+    },4100);
   }
+
   setInterval(spawnComet,40000);
   rn();
 });
