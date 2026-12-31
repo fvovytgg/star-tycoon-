@@ -245,7 +245,7 @@ window.addEventListener('DOMContentLoaded',function(){
   var refs=parseInt(new URLSearchParams(location.search).get('refs'))||0;
   function addCoins(v){s.c+=v;s.tot=(s.tot||0)+v;}
   function prCost(){return Math.floor(50000*Math.pow(1.6,s.pr))}
-  function prBonus(){var req=prCost();if(s.c<req)return 25;var raw=25+((s.c-req)/req)*5;return Math.floor(raw/5)*5}
+  function prBonus(){var req=prCost();if(s.c<req)return 25;var raw=Math.min(125,25+((s.c-req)/req)*5);return Math.floor(raw/5)*5}
   function bonus(){var raw=refs*5+(s.vip?20:0)+s.pb;return Math.round(raw/5)*5}
   function mult(){return(1+bonus()/100)*(Date.now()<(s.turbo||0)?2:1)}
   function cps(){return s.b.reduce(function(a,b,i){return a+b*base[i].p},0)}
