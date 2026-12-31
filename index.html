@@ -208,14 +208,17 @@ window.addEventListener('DOMContentLoaded',function(){
       if(s.pr>=ranks[i].pr){cur=ranks[i];next=ranks[i+1]||null;}
     }
     var badge=s.sbx?'<span class="sbx-badge">ТЕСТ</span>':'';
-    document.getElementById('usr').innerHTML=uname+' • '+cur.name+badge;
+        var usrEl=document.getElementById('usr');
+    if(usrEl)usrEl.innerHTML=uname+' • '+cur.name+badge;
+    var rnEl=document.getElementById('rankNext');
+    var rbEl=document.getElementById('rbar');
     if(next){
       var pct=Math.min(100,Math.floor(((s.pr-cur.pr)/(next.pr-cur.pr))*100));
-      document.getElementById('rankNext').innerText='Мастерство: '+s.pr+'/'+next.pr;
-      document.getElementById('rbar').style.width=pct+'%';
+      if(rnEl)rnEl.innerText='Мастерство: '+s.pr+'/'+next.pr;
+      if(rbEl)rbEl.style.width=pct+'%';
     }else{
-      document.getElementById('rankNext').innerText='Макс. мастерство';
-      document.getElementById('rbar').style.width='100%';
+      if(rnEl)rnEl.innerText='Макс. мастерство';
+      if(rbEl)rbEl.style.width='100%';
     }
     var sbxEl=document.getElementById('admSbxState');
     if(sbxEl)sbxEl.innerText=s.sbx?'Песочница (скрыт из топа)':'Обычный';
