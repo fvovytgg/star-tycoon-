@@ -3,8 +3,9 @@ from aiohttp import web
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, LabeledPrice
-
-bot = Bot(token=os.getenv("BOT_TOKEN"))
+CRYPTO_TOKEN = os.getenv("CRYPTO_PAY_TOKEN")
+bot = Bot(token=os.getenv("CRYPTO_PAY_TOKEN")
+"))
 dp = Dispatcher()
 db = sqlite3.connect("refs.db")
 db.execute("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, ref INTEGER, name TEXT, score INTEGER DEFAULT 0)")
