@@ -81,8 +81,8 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
   <button class="tab" id="tabDon" type="button">Донат</button>
   <button class="tab adm" id="tabAdm" type="button" style="display:none">⚙️ Админ</button>
   <button class="tab tst" id="tabTst" type="button" style="display:none">🧪 Тест</button>
+  <button class="tab tst" id="tabMod" type="button" style="display:none">🛡️ Модер</button>
 </div>
-
 <div class="shop" id="paneBiz">
   <div id="sl"></div>
   <h3 style="color:#ffffff">✨ Мастерство (Перерождение)</h3>
@@ -123,32 +123,44 @@ body{margin:0;padding:14px;font-family:sans-serif;background:#0f172a;color:#fff;
 
 <div class="shop" id="paneAdm" style="display:none">
   <h3>🛠️ Панель разработчика</h3>
-  <div class="box" style="font-size:12px;color:#cbd5e1">Ваш ID: <b id="admUid" style="color:#facc15">7188505487</b> • Статус: <b id="admSbxState" style="color:#34d399">Обычный</b></div>
-  <div class="item"><div><b>💰 Выдать звёзды</b><br><small style="color:#94a3b8">Начислить баланс на аккаунт</small></div><div style="display:flex;gap:4px"><button class="buy" id="admAdd10k" type="button" style="min-width:60px">+10K</button><button class="buy" id="admAdd1m" type="button" style="min-width:60px">+1M</button></div></div>
-  <div class="item"><div><b>⚡ Энергия и бусты</b><br><small style="color:#94a3b8">100% заряд + VIP + Дрон</small></div><button class="buy p" id="admBoost" type="button">Активировать</button></div>
+  <div class="box" style="font-size:12px;color:#cbd5e1">Ваш ID: <b id="admUid" style="color:#facc15">0</b> • Статус: <b id="admSbxState" style="color:#34d399">Обычный</b></div>
+  <div class="item"><div><b>💰 Выдать звёзды</b><br><small style="color:#94a3b8">Начислить баланс на аккаунт</small></div><div style="display:flex;gap:4px"><button class="buy" id="admAdd5k" type="button" style="min-width:55px">+5K</button><button class="buy" id="admAdd1m" type="button" style="min-width:55px">+1M</button></div></div>
+  <div class="item"><div><b>⚡ Энергия и бусты</b><br><small style="color:#94a3b8">100% заряд + VIP + Дрон + Турбо</small></div><button class="buy p" id="admBoost" type="button">Активировать</button></div>
   <div class="item"><div><b>👑 +1 Мастерство</b><br><small style="color:#94a3b8">Добавить уровень перерождения</small></div><button class="buy w" id="admPr" type="button">+1 Ур.</button></div>
   <div class="item"><div><b>☄️ Запустить комету</b><br><small style="color:#94a3b8">Мгновенный спавн бонусной кометы</small></div><button class="buy o" id="admComet" type="button">Спавн</button></div>
   <div class="item"><div><b>🛡️ Песочница (скрыть из топа)</b><br><small style="color:#94a3b8">Не отправлять счёт в общий рейтинг</small></div><button class="buy p" id="admSbxToggle" type="button">Переключить</button></div>
-  <div class="item"><div><b>🗑️ Сброс сохранения</b><br><small style="color:#94a3b8">Очистить локальный прогресс</small></div><button class="buy r" id="admReset" type="button">Сбросить</button></div>
+  <div class="item"><div><b>💸 Сброс балика</b><br><small style="color:#94a3b8">Обнулить только текущие звёзды (0 ⭐)</small></div><button class="buy o" id="admResetBal" type="button">0 ⭐</button></div>
+  <div class="item"><div><b>🗑️ Полный сброс</b><br><small style="color:#94a3b8">Очистить весь прогресс с нуля</small></div><button class="buy r" id="admReset" type="button">Сбросить</button></div>
 </div>
 
 <div class="shop" id="paneTst" style="display:none">
   <h3>🧪 Панель тестера (Песочница)</h3>
-  <div class="box" style="font-size:12px;color:#fde68a;border:1px solid #d97706">⚠️ Режим изоляции: ваш аккаунт исключён из общего топа игроков, чтобы тесты не влияли на экономику и рейтинг.</div>
-  <div class="item"><div><b>⚡ Восполнить энергию</b><br><small style="color:#94a3b8">Заряд звезды до 100% для теста кликов</small></div><button class="buy p" id="tstEnergy" type="button">Зарядить</button></div>
-  <div class="item"><div><b>🚀 Тест Турбо x2 (1 мин)</b><br><small style="color:#94a3b8">Проверка множителя и таймера</small></div><button class="buy o" id="tstTurbo" type="button">Запустить</button></div>
-  <div class="item"><div><b>☄️ Тест кометы</b><br><small style="color:#94a3b8">Проверка анимации и награды кометы</small></div><button class="buy o" id="tstComet" type="button">Спавн</button></div>
-  <div class="item"><div><b>🎁 Сбросить таймер дня</b><br><small style="color:#94a3b8">Позволяет заново проверить ежедневный бонус</small></div><button class="buy p" id="tstDay" type="button">Сброс дня</button></div>
-  <div class="item"><div><b>💳 Тест баланса (+5 000 ⭐)</b><br><small style="color:#94a3b8">Для проверки покупки апгрейдов (в песочнице)</small></div><button class="buy" id="tstCoins" type="button">+5 000 ⭐</button></div>
-  <div class="item"><div><b>🗑️ Сброс тест-прогресса</b><br><small style="color:#94a3b8">Начать проверку заново с нуля</small></div><button class="buy r" id="tstReset" type="button">Сбросить</button></div>
+  <div class="box" style="font-size:12px;color:#fde68a;border:1px solid #d97706">⚠️ Режим изоляции: донат бесплатный, счёт скрыт из общего топа.</div>
+  <div class="item"><div><b>💰 Выдать звёзды</b><br><small style="color:#94a3b8">Тест покупки улучшений и бизнесов</small></div><div style="display:flex;gap:4px"><button class="buy" id="tstAdd5k" type="button" style="min-width:55px">+5K</button><button class="buy" id="tstAdd1m" type="button" style="min-width:55px">+1M</button></div></div>
+  <div class="item"><div><b>⚡ Энергия и бусты</b><br><small style="color:#94a3b8">100% заряд + VIP + Дрон + Турбо</small></div><button class="buy p" id="tstBoost" type="button">Активировать</button></div>
+  <div class="item"><div><b>👑 +1 Мастерство</b><br><small style="color:#94a3b8">Проверка перерождения и рангов</small></div><button class="buy w" id="tstPr" type="button">+1 Ур.</button></div>
+  <div class="item"><div><b>☄️ Запустить комету</b><br><small style="color:#94a3b8">Мгновенный спавн бонусной кометы</small></div><button class="buy o" id="tstComet" type="button">Спавн</button></div>
+  <div class="item"><div><b>🎁 Сбросить таймер дня</b><br><small style="color:#94a3b8">Повторная проверка ежедневного бонуса</small></div><button class="buy p" id="tstDay" type="button">Сброс дня</button></div>
+  <div class="item"><div><b>💸 Сброс балика</b><br><small style="color:#94a3b8">Обнулить только текущие звёзды (0 ⭐)</small></div><button class="buy o" id="tstResetBal" type="button">0 ⭐</button></div>
+  <div class="item"><div><b>🗑️ Полный сброс</b><br><small style="color:#94a3b8">Очистить тест-прогресс с нуля</small></div><button class="buy r" id="tstReset" type="button">Сбросить</button></div>
 </div>
+
+<div class="shop" id="paneMod" style="display:none">
+  <h3>🛡️ Панель модератора</h3>
+  <div class="box" style="font-size:12px;color:#cbd5e1;border:1px solid #3b82f6">ℹ️ Режим модератора: базовый тест механик (песочница).</div>
+  <div class="item"><div><b>⚡ Восполнить энергию</b><br><small style="color:#94a3b8">Зарядить звезду на 100%</small></div><button class="buy p" id="modEnergy" type="button">Зарядить</button></div>
+  <div class="item"><div><b>☄️ Запустить комету</b><br><small style="color:#94a3b8">Проверка полёта и нажатия кометы</small></div><button class="buy o" id="modComet" type="button">Спавн</button></div>
+  <div class="item"><div><b>💸 Сброс балика</b><br><small style="color:#94a3b8">Обнулить текущие звёзды (0 ⭐)</small></div><button class="buy o" id="modResetBal" type="button">0 ⭐</button></div>
+  <div class="item"><div><b>🗑️ Сброс тест-прогресса</b><br><small style="color:#94a3b8">Начать проверку заново с нуля</small></div><button class="buy r" id="modReset" type="button">Сбросить</button></div>
+</div>
+
 <script>
 window.onerror=function(m,u,l){document.body.innerHTML='<div style="color:#ff5555;padding:20px;font-size:16px">Ошибка в строке '+l+': '+m+'</div>';};
 window.addEventListener('DOMContentLoaded',function(){
   var botUser='StarTycoonTapBot';
   var ADMIN_IDS=[7188505487];
   var TESTER_IDS=[1005717286];
-
+  var MOD_IDS=[8984468573];
   var tg=window.Telegram&&window.Telegram.WebApp,uid=0,uname='Магнат';
   if(tg){
     tg.ready();
@@ -291,7 +303,7 @@ window.addEventListener('DOMContentLoaded',function(){
     };
   }
 
-  function checkOffline(){
+     function checkOffline(){
     try{
       if(!Array.isArray(s.b) || s.b.length < 5){
         s.b = '0,0,0,0,0'.split(',').map(Number);
@@ -299,7 +311,7 @@ window.addEventListener('DOMContentLoaded',function(){
       var now = Date.now();
       var last = Number(s.lt) || now;
       var offSec = Math.min(10800, Math.floor((now - last) / 1000));
-      if(offSec > 10){
+      if(offSec >= 5){
         var curCps = s.b.reduce(function(a, b, i){ return a + (Number(b) || 0) * base[i].p; }, 0);
         var earn = offSec * curCps * mult();
         if(earn > 0){
@@ -319,13 +331,15 @@ window.addEventListener('DOMContentLoaded',function(){
 
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){
+      s.lt = Date.now();
       sv();
     }else{
       checkOffline();
       rn();
     }
   });
-  window.addEventListener('pagehide', sv);
+  window.addEventListener('beforeunload', function(){ s.lt = Date.now(); sv(); });
+  window.addEventListener('pagehide', function(){ s.lt = Date.now(); sv(); });
   var nowD=new Date();
   var today=nowD.toDateString();
   var yesterday=new Date(nowD.getTime()-86400000).toDateString();
@@ -387,6 +401,7 @@ window.addEventListener('DOMContentLoaded',function(){
     {id:'q3',t:'Командный игрок',d:'Пригласи 1 друга',r:5000,chk:function(){return refs>=1}},
     {id:'q4',t:'Лидер мнений',d:'Пригласи 5 друзей',r:30000,chk:function(){return refs>=5}},
     {id:'q5',t:'Владелец бизнеса',d:'Купи любой бизнес',r:2000,chk:function(){return s.b.some(function(x){return x>0})}}
+    {id:'q_tg',t:'Космическое сообщество',d:'Подпишись на наш Telegram-канал',r:5000,url:'https://t.me/StarTycoonNews}}
   ];
   function renderQst(){
     var box=document.getElementById('paneQst');box.innerHTML='';
@@ -402,6 +417,15 @@ window.addEventListener('DOMContentLoaded',function(){
       }else if(ok){
         btn.innerText='Забрать';btn.style.background='#3b82f6';
         btn.onclick=function(){s.q[q.id]=1;addCoins(q.r);sv();rn();renderQst()};
+      }else{
+              }else if(q.url){
+        btn.innerText='Подписаться';btn.style.background='#0ea5e9';
+        btn.onclick=function(){
+          if(tg&&tg.openTelegramLink)tg.openTelegramLink(q.url);
+          else window.open(q.url,'_blank');
+          s.tgVisited=true;sv();
+          setTimeout(renderQst,2000);
+        };
       }else{
         btn.innerText='В процессе';btn.disabled=true;
       }
@@ -476,6 +500,11 @@ window.addEventListener('DOMContentLoaded',function(){
   });
 
   function pay(type,cb){
+        if(isAdmin||isTester||isMod||s.sbx){
+      cb();
+      notify('✅ Тестовый режим: выдано бесплатно!');
+      return;
+        }
     if(!tg||!tg.openInvoice){notify('Откройте игру внутри Telegram');return}
     fetch('/invoice?type='+type,{
       method:'POST',
@@ -486,11 +515,11 @@ window.addEventListener('DOMContentLoaded',function(){
     }).catch(function(){notify('Ошибка соединения с сервером')});
   }
 
-  function setTab(t,p){
-    ['tabBiz','tabUpg','tabQst','tabTop','tabDon','tabAdm','tabTst'].forEach(function(id){
+          function setTab(t,p){
+    ['tabBiz','tabUpg','tabQst','tabTop','tabDon','tabAdm','tabTst','tabMod'].forEach(function(id){
       var el=document.getElementById(id);if(el)el.classList.remove('act');
     });
-    ['paneBiz','paneUpg','paneQst','paneTop','paneDon','paneAdm','paneTst'].forEach(function(id){
+    ['paneBiz','paneUpg','paneQst','paneTop','paneDon','paneAdm','paneTst','paneMod'].forEach(function(id){
       var el=document.getElementById(id);if(el)el.style.display='none';
     });
     document.getElementById(t).classList.add('act');
@@ -503,11 +532,28 @@ window.addEventListener('DOMContentLoaded',function(){
   document.getElementById('tabDon').onclick=function(){setTab('tabDon','paneDon')};
   document.getElementById('tabAdm').onclick=function(){if(isAdmin)setTab('tabAdm','paneAdm')};
   document.getElementById('tabTst').onclick=function(){if(isTester)setTab('tabTst','paneTst')};
+  document.getElementById('tabMod').onclick=function(){if(isMod)setTab('tabMod','paneMod')};
   document.getElementById('refTop').onclick=syncTop;
-    if(isAdmin){
-    document.getElementById('admAdd10k').onclick=function(){enterSandbox();addCoins(10000);sv();rn();pop(window.innerWidth/2,150,'+10 000 ⭐ (ТЕСТ)',false)};
+
+  function hardReset(sbxFlag){
+    isResetting = true;
+    localStorage.removeItem('st9');
+    localStorage.removeItem('st9_sandbox');
+    localStorage.removeItem('st9_in_sbx');
+    s = Object.assign({}, def);
+    s.b = '0,0,0,0,0'.split(',').map(Number);
+    s.sbx = !!sbxFlag;
+    if(s.sbx){
+      localStorage.setItem('st9_in_sbx', '1');
+      localStorage.setItem('st9_sandbox', JSON.stringify(s));
+    }
+    location.href = location.pathname + '?reset=' + Date.now();
+  }
+
+  if(isAdmin){
+    document.getElementById('admAdd5k').onclick=function(){enterSandbox();addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)};
     document.getElementById('admAdd1m').onclick=function(){enterSandbox();addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)};
-    document.getElementById('admBoost').onclick=function(){enterSandbox();s.e=s.me;s.vip=true;s.drone=true;sv();rn();pop(window.innerWidth/2,150,'VIP и Дрон (ТЕСТ)',false)};
+    document.getElementById('admBoost').onclick=function(){enterSandbox();s.e=s.me;s.vip=true;s.drone=true;s.turbo=Date.now()+900000;sv();rn();pop(window.innerWidth/2,150,'⚡ Все бусты (ТЕСТ)',false)};
     document.getElementById('admPr').onclick=function(){enterSandbox();s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)};
     document.getElementById('admComet').onclick=function(){spawnComet()};
     document.getElementById('admSbxToggle').onclick=function(){
@@ -520,32 +566,26 @@ window.addEventListener('DOMContentLoaded',function(){
         notify('Включена песочница. Честный счёт сохранён отдельно.');
       }
     };
-        document.getElementById('admReset').onclick=function(){
-      isResetting = true;
-      localStorage.removeItem('st9');
-      localStorage.removeItem('st9_sandbox');
-      localStorage.removeItem('st9_in_sbx');
-      s = Object.assign({}, def);
-      s.b = '0,0,0,0,0'.split(',').map(Number);
-      location.href = location.pathname + '?reset=' + Date.now();
-    };
+    document.getElementById('admResetBal').onclick=function(){s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')};
+    document.getElementById('admReset').onclick=function(){hardReset(false)};
   }
-  
+
   if(isTester){
-    document.getElementById('tstEnergy').onclick=function(){s.sbx=true;s.e=s.me;sv();rn();pop(window.innerWidth/2,150,'⚡ 100% энергии',false)};
-    document.getElementById('tstTurbo').onclick=function(){s.sbx=true;s.turbo=Date.now()+60000;sv();rn();pop(window.innerWidth/2,150,'🚀 Турбо 1 мин',false)};
-        document.getElementById('tstReset').onclick=function(){
-      isResetting = true;
-      localStorage.removeItem('st9_sandbox');
-      s = Object.assign({}, def);
-      s.b = '0,0,0,0,0'.split(',').map(Number);
-      s.sbx = true;
-      localStorage.setItem('st9_sandbox', JSON.stringify(s));
-      location.href = location.pathname + '?reset=' + Date.now();
-    };
+    document.getElementById('tstAdd5k').onclick=function(){s.sbx=true;addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)};
+    document.getElementById('tstAdd1m').onclick=function(){s.sbx=true;addCoins(1000000);sv();rn();pop(window.innerWidth/2,150,'+1 000 000 ⭐ (ТЕСТ)',false)};
+    document.getElementById('tstBoost').onclick=function(){s.sbx=true;s.e=s.me;s.vip=true;s.drone=true;s.turbo=Date.now()+900000;sv();rn();pop(window.innerWidth/2,150,'⚡ Все бусты (ТЕСТ)',false)};
+    document.getElementById('tstPr').onclick=function(){s.sbx=true;s.pr++;s.pb+=25;sv();rn();pop(window.innerWidth/2,150,'+1 Мастерство (ТЕСТ)',false)};
+    document.getElementById('tstComet').onclick=function(){spawnComet()};
     document.getElementById('tstDay').onclick=function(){s.ld='';sv();rn();pop(window.innerWidth/2,150,'🎁 День сброшен',false)};
-    document.getElementById('tstCoins').onclick=function(){s.sbx=true;addCoins(5000);sv();rn();pop(window.innerWidth/2,150,'+5 000 ⭐ (ТЕСТ)',false)};
-    document.getElementById('tstReset').onclick=function(){localStorage.removeItem('st9_sandbox');location.reload()};
+    document.getElementById('tstResetBal').onclick=function(){s.sbx=true;s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')};
+    document.getElementById('tstReset').onclick=function(){hardReset(true)};
+  }
+
+  if(isMod){
+    document.getElementById('modEnergy').onclick=function(){s.sbx=true;s.e=s.me;sv();rn();pop(window.innerWidth/2,150,'⚡ 100% энергии',false)};
+    document.getElementById('modComet').onclick=function(){spawnComet()};
+    document.getElementById('modResetBal').onclick=function(){s.sbx=true;s.c=0;sv();rn();notify('💸 Баланс обнулён (0 ⭐)')};
+    document.getElementById('modReset').onclick=function(){hardReset(true)};
   }
   
   document.getElementById('rb').onclick=function(){pay('refill',function(){s.e=s.me;sv();rn()})};
