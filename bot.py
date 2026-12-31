@@ -67,8 +67,6 @@ async def sync_score(r):
         return web.json_response({"total": total, "top": [{"name": x[0] or "Магнат", "score": x[1]} for x in rows]})
     except Exception:
         return web.json_response({"total": 1, "top": []})
-
-    CRYPTO_TOKEN = os.getenv("CRYPTO_PAY_TOKEN")
    CRYPTO_API = (
     "https://pay."
     "crypt.bot/api"
