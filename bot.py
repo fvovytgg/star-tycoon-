@@ -84,12 +84,13 @@ CRYPTO_PRICES = {
 
 async def crypto_invoice(r):
     t = r.query.get("type", "refill")
+    asset = r.query.get("asset", "")
     title, amount = CRYPTO_PRICES.get(t, CRYPTO_PRICES["refill"])
     payload = {
         "currency_type": "fiat",
         "fiat": "USD",
         "amount": amount,
-        "accepted_assets": "USDT,TON,NOT,GRAM",
+        "accepted_assets": asset if asset in ["USDT", "TON", "SOL", "TRX", "BTC", "ETH", "LTC", "BNB", "USDC"] else "USDT,TON,TRX,SOL,BTC",
         "description": title,
         "payload": t,
         "expires_in": 900
