@@ -72,6 +72,28 @@ CRYPTO_API = (
     "crypt.bot/api"
    )
 CRYPTO_HEADERS = {"Crypto-Pay-API-Token": CRYPTO_TOKEN, "Content-Type": "application/json"}
+CRYPTO_PRICES = {
+    "refill": ("Заряд звезды 100%", "0.15"),
+    "offline": ("x2 Офлайн-доход", "0.10"),
+    "turbo": ("Турбо x2 (15 мин)", "0.25"),
+    "chest": ("Квантовый сундук (20 мин)", "0.25"),
+    "inf": ("Вечный реактор (30 мин)", "0.35"),
+    "vip": ("VIP +20% навсегда", "0.50"),
+    "drone": ("Авто-дрон навсегда", "0.75")
+}
+
+async def crypto_invoice(r):
+    t = r.query.get("type", "refill")
+    title, amount = CRYPTO_PRICES.get(t, CRYPTO_PRICES["refill"])
+    payload = {
+        "currency_type": "fiat",
+        "fiat": "USD",
+        "amount": amount,
+        "accepted_assets": "TON",
+        "description": title,
+        "payload": t,
+        "expires_in": 900
+    }
     try:
         async with aiohttp.ClientSession() as s:
             async with s.post(f"{CRYPTO_API}/createInvoice", json=payload, headers=CRYPTO_HEADERS) as resp:
