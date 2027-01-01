@@ -575,14 +575,24 @@ window.addEventListener('DOMContentLoaded',function(){
       else notify('Ошибка оплаты: '+(d.error||''));
     }).catch(function(){notify('Ошибка соединения с сервером')});
   }
-  var cryptoPoll=null;
+    var cryptoPoll=null, pendingCrypto=null;
   function payCrypto(type,cb){
     if(s.sbx){
       cb();
       notify('✅ Тестовый режим (Крипта): выдано бесплатно!');
       return;
     }
-    fetch('/crypto-invoice?type='+type,{
+    var prices={refill:'0.15$',offline:'0.10$',turbo:'0.25$',chest:'0.25$',inf:'0.35$',vip:'0.50$',drone:'0.75$'};
+    pendingCrypto={type:type,cb:cb};
+    document.getElementById('cmInfo').innerHTML='Сумма к оплате: <b style="color:#facc15">'+(prices[type]||'0.15$')+'</b><br>Какой монетой вы хотите оплатить?';
+    document.getElementById('cryptoModal').style.display='flex';
+  }
+  window.confirmCrypto=function(asset){
+    document.getElementById('cryptoModal').style.display='none';
+    if(!pendingCrypto)return;
+    var type=pendingCrypto.type, cb=pendingCrypto.cb;
+    pendingCrypto=null;
+    fetch('/crypto-invoice?type='+type+'&asset='+asset,{
       method:'POST',
       headers:{'Authorization':'TMA '+(tg&&tg.initData?tg.initData:'')}
     }).then(function(r){return r.json()}).then(function(d){
@@ -603,7 +613,7 @@ window.addEventListener('DOMContentLoaded',function(){
         }).catch(function(){});
       },3000);
     }).catch(function(){notify('Ошибка соединения с сервером')});
-  }
+  };
                 function setTab(t,p){
     ['tabBiz','tabUpg','tabQst','tabTop','tabDon','tabAdm'].forEach(function(id){
       var el=document.getElementById(id);if(el)el.classList.remove('act');
